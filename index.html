@@ -30,12 +30,45 @@ a{color:var(--free)}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(20,33,61,.11) 100%)}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+figure.ph{margin:0 0 10px;display:grid;gap:4px;justify-items:start}
+figure.ph img{display:block;width:min(100%,460px);max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+figure.ph a{font-size:12px;color:var(--ink2)}
+#venue{position:absolute;inset:0;z-index:0;overflow-y:auto;background:#04050a;color:#eef0f4}
+#venue[hidden],#sheet[hidden]{display:none}
+#venue .bar{position:sticky;top:0;height:100px;background:#04050a;z-index:1}
+#venue .wrap{max-width:1120px;margin:0 auto;padding:10px 22px 56px}
+#venue header{margin-bottom:8px;padding-right:120px;background:var(--logo) no-repeat right 6px/88px auto;min-height:40px}
+#venue .back{display:block;margin:0 0 12px;color:#c9ced9;border-color:#4b5263}
+#venue h1{font-family:var(--display);font-size:32px;font-weight:600;line-height:1.2;margin:0 12px 0 0;display:inline-block;color:#fff}
+#venue .tag{color:#c9ced9;border-color:#4b5263;vertical-align:5px}
+#venue header p{margin:8px 0 0;color:#aab0bd;max-width:68ch}
+#venue h2{font-size:13px;font-weight:500;color:#aab0bd;margin:30px 0 10px;padding-bottom:8px;border-bottom:1px solid #262a35}
+#venue .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:#fbfbf9;color:var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.free{background:#e3e5ea}
+.card.off{opacity:.28}
+.card .shot{margin:0;position:relative;aspect-ratio:16/9;background:#eceef1}
+.card .shot img{display:block;width:100%;height:100%;object-fit:cover}
+.card .shot.fit img{object-fit:contain;padding:14px 14px 26px}
+.card .shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 12px 6px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62))}
+.card .txt{padding:12px 16px 14px;display:grid;gap:4px}
+.card h3{font-family:var(--display);font-size:21px;font-weight:600;margin:0;line-height:1.25}
+.card p{margin:0}
+.card .when{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.card .meta{font-size:12px;color:var(--ink2)}
+.card .kv{margin-top:6px;grid-template-columns:60px minmax(0,1fr);font-size:13px}
+.card a{color:inherit}
+#venue .wrap{animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#venue .note{margin:28px 0 0;font-size:12px;color:#7b8291}
+#veil{position:absolute;inset:0;background:#04050a;opacity:0;pointer-events:none;transition:opacity .42s ease}
+#veil.on{opacity:1}
 .lbl{position:absolute;transform:translate(-50%,-100%);padding:2px 8px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);font-size:12px;white-space:nowrap;color:var(--ink);transition:opacity .2s}
-.lbl.has{box-shadow:2px 2px 0 var(--line)}
+.lbl.has{pointer-events:auto;cursor:pointer;box-shadow:2px 2px 0 var(--line)}
 .lbl b{font-weight:500;color:var(--accent);margin-left:6px}
 .lbl.booth{border-radius:6px;font-size:11px}
 </style>
-<div id="stage"><canvas id="cv" aria-label="CES 2027 场馆 3D 场景"></canvas><div id="labels"></div></div>
+<div id="stage"><canvas id="cv" aria-label="CES 2027 场馆 3D 场景"></canvas><div id="labels"></div><div id="veil"></div></div>
 
 <style>
 #top{position:absolute;left:16px;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;pointer-events:none}
@@ -53,6 +86,7 @@ a{color:var(--free)}
 .chip{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px}
 .chip[aria-pressed="true"]{background:var(--line);color:var(--panel)}
 </style>
+<div id="venue" hidden></div>
 <div id="top">
   <div id="crumb"></div>
   <div class="chips" id="days" role="group" aria-label="按日期高亮行程">
@@ -139,23 +173,23 @@ const VENUES=[
  {id:'las',n:'机场 LAS',camp:'抵达',x:-0.15,z:5.3,i:'行李提取区可以领胸卡，1/4–1/6 每天 7:00 到午夜。带注册确认和带照片的证件。'}
 ];
 const BOOTHS=[
- {v:'central',z:'中央馆',n:'XREAL',b:'20160',t:'AI 眼镜',src:'sheet',it:{d:'1/6',time:'11:15',st:'ok'},hq:"北京",about:"做 AR 眼镜，接上手机或电脑当随身大屏用。",show:"新品 AURA 入选本届创新奖的 XR 类，跑 Google 的 Android XR 系统，Gemini 直接在眼镜端运行。"},
- {v:'central',z:'中央馆',n:'LG Electronics',b:'21108',t:'CLOiD 双足机器人',src:'sheet',it:{d:'1/6',time:'10:35',st:'wait'},hq:"韩国首尔",about:"家电和显示大厂。",show:"家用机器人 CLOiD 首次以双足形态亮相，1/5 发布会先揭幕，之后在展位展出。去年是轮式版本，演示过叠衣服和做早餐。能力和上市时间还没公布。"},
- {v:'central',z:'中央馆',n:'Specs',b:'23008',t:'Snap 的 AR 眼镜',src:'sheet',it:{d:'1/6',time:'11:15',st:'wait'},hq:"美国圣莫尼卡",about:"Snap 的独立式 AR 眼镜，计算硬件都在镜架里，用手势和语音操作。",show:"2026 年 6 月发布，已向预订用户发货，新订单 2027 年发货。可以现场试戴。"},
+ {v:'central',z:'中央馆',n:'XREAL',b:'20160',t:'AI 眼镜',src:'sheet',it:{d:'1/6',time:'11:15',st:'ok'},hq:"北京",about:"做 AR 眼镜，接上手机或电脑当随身大屏用。",show:"新品 AURA 入选本届创新奖的 XR 类，跑 Google 的 Android XR 系统，Gemini 直接在眼镜端运行。",url:"https://www.xreal.com",img:"https://us.shop.xreal.com/cdn/shop/files/XREAL_One_Pro.jpg?v=1756965858",cap:"产品图：XREAL One Pro",src:"https://us.shop.xreal.com/blogs/guides/are-xreal-1-pro-ar-glasses-worth-buying-for-everyday-use"},
+ {v:'central',z:'中央馆',n:'LG Electronics',b:'21108',t:'CLOiD 双足机器人',src:'sheet',it:{d:'1/6',time:'10:35',st:'wait'},hq:"韩国首尔",about:"家电和显示大厂。",show:"家用机器人 CLOiD 首次以双足形态亮相，1/5 发布会先揭幕，之后在展位展出。去年是轮式版本，演示过叠衣服和做早餐。能力和上市时间还没公布。",url:"https://www.lg.com",img:"https://www.lg.com/content/dam/channel/wcms/global/newsroom/multimedia/images/ces-2020-lg-oled-wave-lg-signature-oled-tv-r-and-the-fountain-2/Desktop_07.jpg",cap:"CES 2020 展台",src:"https://www.lg.com/global/newsroom/multimedia/images/ces-2020-lg-oled-wave-lg-signature-oled-tv-r-and-the-fountain-2/"},
+ {v:'central',z:'中央馆',n:'Specs',b:'23008',t:'Snap 的 AR 眼镜',src:'sheet',it:{d:'1/6',time:'11:15',st:'wait'},hq:"美国圣莫尼卡",about:"Snap 的独立式 AR 眼镜，计算硬件都在镜架里，用手势和语音操作。",show:"2026 年 6 月发布，已向预订用户发货，新订单 2027 年发货。可以现场试戴。",img:"https://support.spectacles.com/hc/article_attachments/35838663794964",cap:"产品图：Spectacles 眼镜",src:"https://support.spectacles.com/hc/en-us/articles/27750596437268-Reset"},
  {v:'central',z:'中央馆',n:'TCL',b:'25008',t:'显示和家电',src:'tp',hq:"广东惠州",about:"显示和家电大厂。"},
  {v:'central',z:'中央馆',n:'Hisense',b:'27300',t:'显示和家电',src:'tp',hq:"山东青岛",about:"显示和家电大厂。"},
  {v:'central',z:'中央馆或中央广场（展位号待查）',n:'MediaTek',b:'待查',t:'芯片',src:'cta',hq:"台湾新竹",about:"手机和端侧 AI 芯片。"},
  {v:'central',z:'中央馆或中央广场（展位号待查）',n:'Alibaba Cloud',b:'待查',t:'云和模型服务',src:'cta',hq:"杭州",about:"云计算和通义系列模型。"},
  {v:'central',z:'中央馆或中央广场（展位号待查）',n:'NXP',b:'待查',t:'芯片',src:'cta',hq:"荷兰埃因霍温",about:"汽车和工业芯片。"},
- {v:'plaza',z:'中央广场',n:'AMD',b:'CP719',t:'芯片',src:'sheet',it:{d:'1/6',time:'10:00',st:'wait'},hq:"美国圣克拉拉",about:"CPU 和 GPU 厂商，在 AI 算力上是 NVIDIA 的主要对手。",show:"去年主题演讲发布了 Helios 整机柜平台，并预告 MI500 GPU 在 2027 年推出。今年展位的重点还没有公开信息。"},
- {v:'north',z:'北馆 · 机器人',n:'Agility Robotics',b:'10502',t:'Digit 5 人形机器人',src:'sheet',it:{d:'1/7',time:'09:00',st:'wait'},hq:"美国俄勒冈州塞勒姆",about:"做仓储和工厂用的人形机器人 Digit，已经在真实仓库里干活。",show:"Digit 5 在 1/6 首次公开亮相，展期内每天现场演示。能搬 50 磅，设计成不用安全围栏、直接和人并肩工作。入选本届创新奖两个类别，预计 2027 上半年开放早期使用。"},
- {v:'north',z:'北馆 · 机器人',n:'宇树 Unitree',b:'待查',t:'人形和四足机器人',src:'sheet',it:{d:'1/7',time:'09:45',st:'wait'},hq:"杭州",about:"四足和人形机器人，G1 是出货量最大的人形机器人之一。",show:"已确认参展，新品还没公布。去年展位是 G1 跳舞和拳击表演，人气很高。"},
- {v:'north',z:'北馆 · 机器人',n:'银河通用 Galbot',b:'待查',t:'人形机器人',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"北京",about:"做具身智能的通用机器人。",show:"双足人形机器人 ET1 拿下本届机器人类最高奖 Best of Innovation。它看人做一遍动作，就能当场复现。"},
- {v:'north',z:'北馆 · 机器人',n:'智元 AgiBot',b:'待查',t:'人形机器人',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"上海",about:"2023 年成立的人形机器人公司，已量产并批量出货。",show:"已确认参展。去年首次进入美国市场，带来了全系列人形机器人。"},
- {v:'north',z:'北馆 · 机器人',n:'NEURA Robotics',b:'待查',t:'人形和协作机器人',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"德国梅青根",about:"做人形和协作机器人。",show:"人形机器人 4NE1。去年展出的第三代是和保时捷设计工作室合作的，演示了工业和家务两类任务。"},
- {v:'north',z:'北馆 · 其他约访',n:'Abbott 雅培',b:'11506',t:'健康科技',src:'sheet',it:{d:'1/7',time:'上午',st:'wait'},hq:"美国伊利诺伊州",about:"医疗器械和诊断公司。",show:"消费级健康产品，主要是连续血糖监测。"},
- {v:'north',z:'北馆 · 其他约访',n:'CoolFly',b:'待查',t:'飞行器',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'}},
- {v:'north',z:'北馆 · 其他约访',n:'Globalstar',b:'待查',t:'卫星通信',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"美国路易斯安那州",about:"低轨卫星通信运营商，iPhone 的卫星紧急求救用的就是它的网络。"},
+ {v:'plaza',z:'中央广场',n:'AMD',b:'CP719',t:'芯片',src:'sheet',it:{d:'1/6',time:'10:00',st:'wait'},hq:"美国圣克拉拉",about:"CPU 和 GPU 厂商，在 AI 算力上是 NVIDIA 的主要对手。",show:"去年主题演讲发布了 Helios 整机柜平台，并预告 MI500 GPU 在 2027 年推出。今年展位的重点还没有公开信息。",url:"https://www.amd.com",img:"https://www.amd.com/content/dam/amd/en/images/products/processors/ryzen/2690700-amd-ryzen-ai-pro-tilted-transparent.png",cap:"产品图：Ryzen AI 处理器",src:"https://www.amd.com/es/products/processors/business-systems/ryzen-ai.html",fit:"1"},
+ {v:'north',z:'北馆 · 机器人',n:'Agility Robotics',b:'10502',t:'Digit 5 人形机器人',src:'sheet',it:{d:'1/7',time:'09:00',st:'wait'},hq:"美国俄勒冈州塞勒姆",about:"做仓储和工厂用的人形机器人 Digit，已经在真实仓库里干活。",show:"Digit 5 在 1/6 首次公开亮相，展期内每天现场演示。能搬 50 磅，设计成不用安全围栏、直接和人并肩工作。入选本届创新奖两个类别，预计 2027 上半年开放早期使用。",url:"https://www.agilityrobotics.com",img:"https://images.squarespace-cdn.com/content/v1/65a182bbd9be8d0a05606e59/11d6acbe-4e69-4eb1-81cd-e510c2155e88/digit-gxo.jpg?format=2500w",cap:"产品图：Digit 在仓库作业",src:"https://agilityrobotics.com/"},
+ {v:'north',z:'北馆 · 机器人',n:'宇树 Unitree',b:'待查',t:'人形和四足机器人',src:'sheet',it:{d:'1/7',time:'09:45',st:'wait'},hq:"杭州",about:"四足和人形机器人，G1 是出货量最大的人形机器人之一。",show:"已确认参展，新品还没公布。去年展位是 G1 跳舞和拳击表演，人气很高。",url:"https://www.unitree.com",img:"https://www.unitree.com/images/221d6574eff346eeb3d2bb5e6dbe5773_2740x1720.jpg",cap:"产品图：人形机器人",src:"https://www.unitree.com"},
+ {v:'north',z:'北馆 · 机器人',n:'银河通用 Galbot',b:'待查',t:'人形机器人',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"北京",about:"做具身智能的通用机器人。",show:"双足人形机器人 ET1 拿下本届机器人类最高奖 Best of Innovation。它看人做一遍动作，就能当场复现。",url:"https://www.galbot.com"},
+ {v:'north',z:'北馆 · 机器人',n:'智元 AgiBot',b:'待查',t:'人形机器人',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"上海",about:"2023 年成立的人形机器人公司，已量产并批量出货。",show:"已确认参展。去年首次进入美国市场，带来了全系列人形机器人。",url:"https://www.agibot.com",img:"https://store.agibot.com/cdn/shop/files/2_ff0f068b-3ddd-497c-91dc-341a24cdc2c2.png?v=1766128167&width=1800",cap:"产品图：A2 人形机器人",src:"https://store.agibot.com/products/a2-ultra"},
+ {v:'north',z:'北馆 · 机器人',n:'NEURA Robotics',b:'待查',t:'人形和协作机器人',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"德国梅青根",about:"做人形和协作机器人。",show:"人形机器人 4NE1。去年展出的第三代是和保时捷设计工作室合作的，演示了工业和家务两类任务。",url:"https://neura-robotics.com",img:"https://neura-robotics.com/wp-content/uploads/2026/01/NEURA_Robotics_CES_2025_Image0008-scaled-e1767858106333-1024x683.webp",cap:"CES 2025 展台",src:"https://neura-robotics.com/ces-2026/"},
+ {v:'north',z:'北馆 · 其他约访',n:'Abbott 雅培',b:'11506',t:'健康科技',src:'sheet',it:{d:'1/7',time:'上午',st:'wait'},hq:"美国伊利诺伊州",about:"医疗器械和诊断公司。",show:"消费级健康产品，主要是连续血糖监测。",url:"https://www.abbott.com",img:"https://www.hellolingo.com/_next/image?url=https:%2F%2Fcms.services.abbott%2Fcontent%2Fdam%2Fbts%2Fbluebird%2Fdtc%2Fus%2Fpdp%2Fproduct-carousel%2Fpdp_slide_2_d.png%3FlastModifiedAt%3D2024-07-11-13-00&w=1200&q=90",cap:"产品图：Lingo 传感器",src:"https://www.hellolingo.com/products"},
+ {v:'north',z:'北馆 · 其他约访',n:'CoolFly',b:'待查',t:'飞行器',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"中国",about:"做超轻型个人电动垂直起降飞行器（eVTOL），想让个人低空飞行变得可及。",show:"去年首次参展 CES，展位在北馆。今年的展出内容还没查到公开信息。",url:"https://coolflyaircraft.com",img:"https://coolflyaircraft.com/media/abcb2b80-9af5-433d-b446-91ed75c945a3",cap:"产品图：个人电动飞行器",src:"https://coolflyaircraft.com/products/dream-pro-electric-personal-aircraft"},
+ {v:'north',z:'北馆 · 其他约访',n:'Globalstar',b:'待查',t:'卫星通信',src:'sheet',it:{d:'1/7',time:'上午走看',st:'wait'},hq:"美国路易斯安那州",about:"低轨卫星通信运营商，iPhone 的卫星紧急求救用的就是它的网络。",show:"今年的展出内容还没查到。近况：亚马逊已同意以约 116 亿美元收购它，预计 2027 年完成，用来给 Amazon Leo 加上手机直连卫星的服务。",url:"https://www.globalstar.com"},
  {v:'north',z:'北馆 · AI（CTA 重点）',n:'Tiiny AI',b:'10735',t:'端侧 AI',src:'cta'},
  {v:'north',z:'北馆 · AI（CTA 重点）',n:'Hitachi',b:'11116',t:'工业和能源',src:'cta',hq:"东京",about:"工业、能源和数字化系统。"},
  {v:'north',z:'北馆 · AI（CTA 重点）',n:'GIGABYTE',b:'11502',t:'AI 服务器和硬件',src:'cta',hq:"台北",about:"主板、显卡和 AI 服务器。"},
@@ -172,27 +206,27 @@ const BOOTHS=[
  {v:'west',z:'西馆（CTA 重点）',n:'Cerence AI',b:'6829',t:'车载语音 AI',src:'cta',hq:"美国伯灵顿",about:"车载语音助手。"},
  {v:'expo',z:'Halls A–D',n:'Myant',b:'53417',t:'智能织物，心脏监测',src:'sheet',it:{d:'1/7',time:'14:00–14:30',st:'ok'},hq:"加拿大多伦多",about:"把传感器直接织进面料，做能持续监测身体数据的衣物。",show:"胸带 SKIIN 2 入选数字健康类创新奖，可连续测 3 导联心电、呼吸和体温。给马用的 SKIIN Equine 拿了宠物科技类 Best of Innovation。"},
  {v:'expo',z:'Halls A–D',n:'Pongbot',b:'56042',t:'机器人',src:'sheet',it:{d:'1/7',time:'13:00',st:'ok'},about:"2019 年成立的 AI 运动训练公司，高通是投资方。",show:"发球机器人 Aura 入选运动健身类创新奖。一台 8.9 公斤的机器可以练网球、匹克球和板式网球，带语音 AI 教练。"},
- {v:'expo',z:'Venetian（具体展位待确认）',n:'Lumistar',b:'待确认',t:'',src:'sheet',it:{d:'1/7',time:'13:00',st:'ok'},hq:"深圳",about:"做 AI 运动训练系统。",show:"网球机 TERO 和篮球机 CARRY。用双 4K 摄像头追踪全身动作和球路，根据球员表现实时调整出球。"},
- {v:'expo',z:'Eureka Park · Hall G',n:'Quantum Aero',b:'待查',t:'Quantonomy Co-Pilot',src:'sheet',it:{d:'1/8',time:'09:45',st:'wait'},hq:"韩国",about:"航空方向的公司。"},
- {v:'expo',z:'Eureka Park · Hall G',n:'三星 C-Lab',b:'待查',t:'三星孵化的初创项目',src:'sheet',it:{d:'1/8',time:'上午',st:'wait'},hq:"韩国",about:"三星的创业孵化项目，每年带一批初创公司来 CES。",show:"去年带了 15 家，覆盖 AI、机器人和数字健康。"},
- {v:'venetian',z:'约访',n:'SK 海力士',b:'客户展区',t:'存储芯片',src:'sheet',it:{d:'1/6',time:'14:00',st:'wait'},hq:"韩国利川",about:"存储芯片大厂，AI 服务器用的 HBM 是它的强项。",show:"今年只设面向潜在客户的闭门展区。预计除 HBM 外，还会展低功耗 AI 服务器内存模组和大容量 DRAM。"},
- {v:'venetian',z:'约访',n:'Fraunhofer IIS',b:'29 楼套房',t:'NESC 卫星语音编码',src:'sheet',it:{d:'1/8',time:'09:00',st:'wait'},hq:"德国埃尔朗根",about:"音频编码研究所，mp3 的发源地。"},
+ {v:'expo',z:'Venetian（具体展位待确认）',n:'Lumistar',b:'待确认',t:'',src:'sheet',it:{d:'1/7',time:'13:00',st:'ok'},hq:"深圳",about:"做 AI 运动训练系统。",show:"网球机 TERO 和篮球机 CARRY。用双 4K 摄像头追踪全身动作和球路，根据球员表现实时调整出球。",img:"https://lumistar.ai/cdn/shop/files/TEROpro-all_in_one.jpg?v=1777362425&width=1400",cap:"产品图：TERO Pro 网球发球机",src:"https://lumistar.ai/pages/tero-pro"},
+ {v:'expo',z:'Eureka Park · Hall G',n:'Quantum Aero',b:'待查',t:'Quantonomy Co-Pilot',src:'sheet',it:{d:'1/8',time:'09:45',st:'wait'},hq:"韩国",about:"做无人机任务操作系统的公司。",show:"Quantonomy Co-Pilot 可以用自然语言给无人机下达任务，拿了 2027 年无人机类 Best of Innovation，同时入选 AI 类创新奖。"},
+ {v:'expo',z:'Eureka Park · Hall G',n:'三星 C-Lab',b:'待查',t:'三星孵化的初创项目',src:'sheet',it:{d:'1/8',time:'上午',st:'wait'},hq:"韩国",about:"三星的创业孵化项目，每年带一批初创公司来 CES。",show:"去年带了 15 家，覆盖 AI、机器人和数字健康。",url:"https://www.samsung.com",img:"https://img.global.news.samsung.com/cl/wp-content/uploads/2024/01/9-8.jpg",cap:"CES 2024 展台",src:"https://news.samsung.com"},
+ {v:'venetian',z:'约访',n:'SK 海力士',b:'客户展区',t:'存储芯片',src:'sheet',it:{d:'1/6',time:'14:00',st:'wait'},hq:"韩国利川",about:"存储芯片大厂，AI 服务器用的 HBM 是它的强项。",show:"今年只设面向潜在客户的闭门展区。预计除 HBM 外，还会展低功耗 AI 服务器内存模组和大容量 DRAM。",url:"https://www.skhynix.com",img:"https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/12/03165051/Different-AI-services-require-different-‘optimal-memory-solutions-SK-hynix-unveils-next-generation-HBM-STCO-platform-linking-devices-to-AI-systems-at-IEDM-2026_01_ect_info_2026.jpg",cap:"产品示意图：下一代 HBM",src:"https://news.skhynix.com/en/hbm-stco-in-iedm-2026/"},
+ {v:'venetian',z:'约访',n:'Fraunhofer IIS',b:'29 楼套房',t:'NESC 卫星语音编码',src:'sheet',it:{d:'1/8',time:'09:00',st:'wait'},hq:"德国埃尔朗根",about:"音频编码研究所，mp3 的发源地。",show:"在 Venetian 29 楼有两个套房。新技术 upHear Live Dialog Boost 用 AI 实时增强人声，面向对延迟敏感的设备；NESC 是给卫星网络用的超低码率 AI 语音编码。",url:"https://www.iis.fraunhofer.de",img:"https://www.iis.fraunhofer.de/en/ff/amm/prod/ces2021/jcr:content/contentPar/gallery2.vimg.4col.large.jpg/iis/en/img/ff/Audio/produkte/profpostpro/ces-2021/IMG_2.jpg",cap:"往届 CES 展台",src:"https://www.iis.fraunhofer.de/en/ff/amm/prod/ces2021.html"},
  {v:'venetian',z:'Venetian / Palazzo（CTA 重点，位置以官方目录为准）',n:'NVIDIA',b:'Venetian Ballroom',t:'AI 芯片',src:'cta',hq:"美国圣克拉拉",about:"AI 芯片和机器人计算平台。"},
  {v:'venetian',z:'Venetian / Palazzo（CTA 重点，位置以官方目录为准）',n:'Intel',b:'待查',t:'芯片',src:'cta',hq:"美国圣克拉拉",about:"芯片。"},
  {v:'venetian',z:'Venetian / Palazzo（CTA 重点，位置以官方目录为准）',n:'Micron',b:'待查',t:'存储芯片',src:'cta',hq:"美国博伊西",about:"存储芯片。"},
  {v:'venetian',z:'Venetian / Palazzo（CTA 重点，位置以官方目录为准）',n:'Marvell',b:'待查',t:'芯片',src:'cta',hq:"美国圣克拉拉",about:"数据中心芯片。"},
  {v:'venetian',z:'Venetian / Palazzo（CTA 重点，位置以官方目录为准）',n:'Accenture',b:'待查',t:'咨询',src:'cta',hq:"爱尔兰都柏林",about:"咨询和技术服务。"},
  {v:'venetian',z:'Venetian / Palazzo（CTA 重点，位置以官方目录为准）',n:'McAfee',b:'待查',t:'安全软件',src:'cta',hq:"美国圣何塞",about:"安全软件。"},
- {v:'wynn',z:'Wynn',n:'三星 RX 机器人团队',b:'Wynn',t:'机器人',src:'sheet',it:{d:'1/6',time:'12:55',st:'wait'},hq:"韩国水原",about:"三星内部负责机器人的团队。",show:"多家媒体报道三星会在这届 CES 首次公开自研的人形机器人，三星还没有正式确认。"},
- {v:'fb',z:'CES Foundry · 约访',n:'fal',b:'Foundry',t:'生成式媒体模型平台',src:'sheet',it:{d:'1/8',time:'12:40–13:40',st:'wait'},hq:"美国旧金山",about:"给开发者用的图像和视频生成模型平台。"},
- {v:'fb',z:'CES Foundry · 约访',n:'Zebra',b:'FT-06',t:'企业终端和自动化',src:'sheet',it:{d:'1/8',time:'12:40–13:40',st:'no'},hq:"美国伊利诺伊州",about:"条码扫描和企业移动终端。",show:"1/8 10:20 在 Foundry 的 Breakthru 舞台有一场圆桌。"},
+ {v:'wynn',z:'Wynn',n:'三星 RX 机器人团队',b:'Wynn',t:'机器人',src:'sheet',it:{d:'1/6',time:'12:55',st:'wait'},hq:"韩国水原",about:"三星内部负责机器人的团队。",show:"多家媒体报道三星会在这届 CES 首次公开自研的人形机器人，三星还没有正式确认。",url:"https://www.samsung.com",img:"https://img.global.news.samsung.com/pl/wp-content/uploads/2025/01/Rainbow-Robotis-big.png",cap:"Rainbow Robotics 的人形机器人（三星是其最大股东）",src:"https://news.samsung.com/pl/samsung-electronics-zostanie-najwiekszym-udzialowcem-rainbow-robotics-przyspieszajac-prace-nad-robotami-przyszlosci"},
+ {v:'fb',z:'CES Foundry · 约访',n:'fal',b:'Foundry',t:'生成式媒体模型平台',src:'sheet',it:{d:'1/8',time:'12:40–13:40',st:'wait'},hq:"美国旧金山",about:"给开发者用的生成式媒体云，一个 API 可以调用 600 多个图像、视频、音频模型。",show:"没查到 CES 专门的发布。近况：2026 年 5 月宣布开发者达到 250 万，AWS 成为首选云；D 轮由红杉领投，融资 1.4 亿美元。",url:"https://fal.ai",img:"https://fal.ai/learn/images/devs/sam-3d-developer-guide.webp",cap:"fal 平台生成的示例图",src:"https://fal.ai/learn/devs/gen-ai-3d-models"},
+ {v:'fb',z:'CES Foundry · 约访',n:'Zebra',b:'FT-06',t:'企业终端和自动化',src:'sheet',it:{d:'1/8',time:'12:40–13:40',st:'no'},hq:"美国伊利诺伊州",about:"条码扫描和企业移动终端。",show:"1/8 10:20 在 Foundry 的 Breakthru 舞台有一场圆桌。",url:"https://www.zebra.com",img:"https://www.zebra.com/content/dam/zebra_dam/global/zcom-web-production/web-production-photography/web002/warehouse-photography-website-tc22-cradles-3x2-3600.jpg.imgo.jpg",cap:"产品图：仓库里的手持终端",src:"https://www.zebra.com/us/en/products/mobile-computers/handheld/tc2x-series.html"},
  {v:'fb',z:'CES Foundry（CTA 重点）',n:'Vector',b:'FB-202',t:'',src:'cta'},
  {v:'fb',z:'CES Foundry（CTA 重点）',n:'EMD Electronics',b:'FB-254',t:'半导体材料',src:'cta',about:"默克集团在北美的电子材料业务。"},
  {v:'fb',z:'CES Foundry（CTA 重点）',n:'Serve Robotics',b:'FB-258',t:'配送机器人',src:'cta',hq:"美国加州",about:"人行道上的配送机器人。"},
  {v:'fb',z:'CES Foundry（CTA 重点）',n:'LG Display',b:'Moonstone 1-2',t:'显示面板',src:'cta',hq:"韩国首尔",about:"OLED 显示面板。"},
  {v:'fb',z:'CES Foundry（CTA 重点）',n:'Tata Electronics',b:'Bowtie 1 / 2',t:'电子制造',src:'cta',hq:"印度",about:"电子制造和半导体。"},
  {v:'fb',z:'CES Foundry（CTA 重点）',n:'Wacom',b:'Opal 1',t:'数位笔和创作工具',src:'cta',hq:"日本埼玉",about:"数位板和数位笔。"},
- {v:'sphere',z:'Sphere',n:'联想 Tech World',b:'Sphere',t:'主题演讲',src:'sheet',it:{d:'1/6',time:'16:30',st:'free'},hq:"北京",about:"全球最大的 PC 厂商。",show:"董事长杨元庆在 Sphere 做主题演讲，联想把自己的 Tech World 大会搬到了 CES。"}
+ {v:'sphere',z:'Sphere',n:'联想 Tech World',b:'Sphere',t:'主题演讲',src:'sheet',it:{d:'1/6',time:'16:30',st:'free'},hq:"北京",about:"全球最大的 PC 厂商。",show:"董事长杨元庆在 Sphere 做主题演讲，联想把自己的 Tech World 大会搬到了 CES。",url:"https://www.lenovo.com",img:"https://media.lenovonews.fiestic.com/2024/03/08032905/20240307_011421000_iOS.jpg",cap:"Tech World 2024 香港场",src:"https://news.lenovo.com/pressroom/press-releases/lenovo-tech-world-hong-kong/"}
 ];
 const ROUTES={'1/6':['plaza','central','encore','wynn','venetian','sphere'],'1/7':['north','plaza','expo'],'1/8':['venetian','expo','west','fb']};
 const byId={};VENUES.forEach(v=>{byId[v.id]=v;v.booths=BOOTHS.filter(b=>b.v===v.id);});
@@ -204,11 +238,11 @@ const PAPER=0xefeadf,INKC=0x14213d;
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
-const scene=new THREE.Scene();scene.background=new THREE.Color(PAPER);scene.fog=new THREE.Fog(0xdcebf7,560,2500);
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
+const scene=new THREE.Scene();scene.background=new THREE.Color(PAPER);scene.fog=new THREE.Fog(0xdcebf7,380,1500);
 const cam=new THREE.PerspectiveCamera(38,1,1,6000);
 const ctl=new THREE.OrbitControls(cam,cv);
-ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=Math.PI*.48;ctl.minDistance=30;ctl.maxDistance=1100;
+ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=Math.PI*.48;ctl.minDistance=10;ctl.maxDistance=1100;
 ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.25;
 cv.addEventListener('pointerdown',()=>{ctl.autoRotate=false;},{once:true});
 const hemi=new THREE.HemisphereLight(0xffffff,0xcfc7b6,.74);scene.add(hemi);
@@ -250,7 +284,7 @@ function tbox(w,h,d,side,x,z){return mesh(new THREE.BoxGeometry(w,h,d),[side,sid
 function arcTower(R,th,a0,a1,h,mat){const am=(a0+a1)/2,cx=R*Math.cos(am),cy=R*Math.sin(am),s=new THREE.Shape(),N=24;
  for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,x=(R+th/2)*Math.cos(a)-cx,y=(R+th/2)*Math.sin(a)-cy;i?s.lineTo(x,y):s.moveTo(x,y);}
  for(let i=N;i>=0;i--){const a=a0+(a1-a0)*i/N;s.lineTo((R-th/2)*Math.cos(a)-cx,(R-th/2)*Math.sin(a)-cy);}
- const geo=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:1});geo.rotateX(-Math.PI/2);const g=new THREE.Group();g.add(mesh(geo,mat));
+ const geo=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:1});geo.rotateX(-Math.PI/2);if(typeof sideV==='function')sideV(geo);const g=new THREE.Group();g.add(mesh(geo,[M.roofTop||M.roof,mat]));
  for(let y=4;y<h-1;y+=4)[R+th/2+.03,R-th/2-.03].forEach(r=>{const pts=[];for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N;pts.push(new THREE.Vector3(r*Math.cos(a)-cx,y,-(r*Math.sin(a)-cy)));}g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),INK_SOFT));});
  const mv=[];for(let i=1;i<N;i++)[R+th/2+.03,R-th/2-.03].forEach(r=>{const a=a0+(a1-a0)*i/N,x=r*Math.cos(a)-cx,z=-(r*Math.sin(a)-cy);mv.push(new THREE.Vector3(x,0,z),new THREE.Vector3(x,h,z));});g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(mv),INK_SOFT));
  return g;}
@@ -258,64 +292,111 @@ function armTower(n,len,w,h,mat,off){const g=new THREE.Group();for(let k=0;k<n;k
 
 /* ---------- 城市 ---------- */
 const city=new THREE.Group();scene.add(city);
-const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#f1ecdf';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){g.fillStyle=rnd()<.5?'rgba(20,33,61,.035)':'rgba(255,255,255,.5)';g.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1);}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(88,88);t.anisotropy=8;return t;})();
-const ground=mesh(new THREE.PlaneGeometry(6400,6400),new THREE.MeshLambertMaterial({map:grain}),-60,-.05,140,'flat');ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;city.add(ground);
+const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#dedad1';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){g.fillStyle=rnd()<.5?'rgba(20,33,61,.035)':'rgba(255,255,255,.5)';g.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1);}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(88,88);t.anisotropy=8;return t;})();
+const ground=mesh(new THREE.PlaneGeometry(6400,6400),new THREE.MeshLambertMaterial({map:grain,color:0xcfc9bc}),-60,-.6,140,'flat');ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;city.add(ground);
 const gh=new THREE.GridHelper(2600,104,0xd9d1bf,0xd9d1bf);gh.position.set(-60,.02,140);gh.material.transparent=true;gh.material.opacity=.45;city.add(gh);
 function tube(pts,color,r,y){const curve=new THREE.CatmullRomCurve3(pts.map(p=>P(p[0],p[1],p[2]==null?y:p[2])));const m=mesh(new THREE.TubeGeometry(curve,pts.length*14,r,6,false),flat(color),0,0,0,'flat');m.userData.curve=curve;return m;}
 const roadM=new THREE.MeshBasicMaterial({color:0xe3dccc}),dashM=new THREE.MeshBasicMaterial({color:0xfbf8f1}),curbM=new THREE.MeshBasicMaterial({color:0xcfc7b4});
-const ROADS=[[[[-2.6,0.92],[0.9,0.92]],5],[[[-2.6,-0.82],[0.9,-0.82]],5],[[[0.42,-1.4],[0.42,5.6]],5],[[[-2.6,2.05],[0.9,2.05]],5],[[[-2.6,3.5],[0.9,3.5]],5],[[[-2.9,-1.4],[-2.9,5.6]],5],
- [[[-0.98,-1.3],[-1.1,-0.5],[-1.38,0.45],[-1.8,1.15],[-1.93,2.0],[-1.98,2.6],[-1.88,3.3],[-1.93,4.7]],8]];
-const treeSpots=[];
-ROADS.forEach(([pts,w])=>{for(let i=0;i<pts.length-1;i++){const a=P(pts[i][0],pts[i][1]),b=P(pts[i+1][0],pts[i+1][1]),L=a.distanceTo(b),g=new THREE.Group();g.position.copy(a).add(b).multiplyScalar(.5);g.position.y=.06;g.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);
- const flatP=(pw,pd,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,pd),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);};
- flatP(L+w*.6,w+.7,curbM,0,0,0);flatP(L+w*.6,w,roadM,0,.01,0);for(let x=-L/2+3;x<L/2-3;x+=9)flatP(3.6,.32,dashM,x,.02,0);city.add(g);
- const dx=(b.x-a.x)/L,dz=(b.z-a.z)/L;for(let t=4;t<L;t+=6.5)[1,-1].forEach(sd=>treeSpots.push([a.x+dx*t-dz*sd*(w/2+2.6)+(rnd()-.5),a.z+dz*t+dx*sd*(w/2+2.6)+(rnd()-.5)]));}});
-const builders={
- central(g){g.add(tbox(26,11,26,M.hall));g.add(box(26.4,3,.5,M.glassCool,0,3,13.1));g.add(box(27,1,27,M.hallDark,0,11.5,0));for(let i=0;i<4;i++)g.add(box(3,1.4,3,M.podium,-9+i*6,12.6,-6));return 13;},
- north(g){g.add(tbox(30,9,16,M.hall));g.add(box(30.4,2.5,.5,M.glassCool,0,3,8.1));g.add(box(31,.8,17,M.hallDark,0,9.4,0));return 11;},
- south(g){g.add(tbox(30,10,16,M.hallDark));g.add(box(30.4,5,.5,M.glassCool,0,4,8.1));g.add(box(14,3,10,M.hall,-6,11.5,0));return 13;},
- west(g){g.add(tbox(22,9,30,M.hall));g.add(box(.5,5,30.4,M.glassCool,11.1,4,0));
-  const geo=new THREE.PlaneGeometry(27,40,1,28);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);p.setY(i,10.6+2.4*Math.sin((z/40+.5)*Math.PI*1.6));}geo.computeVertexNormals();
-  const m=new THREE.MeshStandardMaterial({color:0xfbf8f1,roughness:.6,side:THREE.DoubleSide});g.add(mesh(geo,m));return 15;},
- plaza(g){g.add(box(11,.4,11,M.podium,0,.2,0));for(let i=0;i<5;i++)g.add(mesh(new THREE.ConeGeometry(1.3,2.2,4),M.roof,-3.6+i*1.8,1.5,(i%2?2.4:-2.4)));
-  const ring=mesh(new THREE.TorusGeometry(2.2,.25,8,28),flat(0xd9508a),0,.7,0,'flat');ring.rotation.x=Math.PI/2;g.add(ring);return 5;},
- westgate(g){g.add(box(14,3,12,M.podium,0,1.5,0));const t=armTower(3,10,3.6,25,M.white,.5);t.position.y=3;g.add(t);return 31;},
- fb(g){g.add(box(20,5,13,M.podium,0,2.5,0));const t=arcTower(34,3.4,1.25,1.89,46,M.blue);t.position.y=5;g.add(t);return 55;},
- rw(g){g.add(box(18,4,12,M.podium,0,2,0));const t=arcTower(26,3.2,1.2,1.94,36,M.red);t.position.y=4;g.add(t);g.add(tbox(6,30,3,M.redT,-9,5).translateY(4));return 44;},
- encore(g){g.add(box(12,3,9,M.podium,0,1.5,0));const t=arcTower(11,3,.55,2.6,37,M.bronze);t.position.y=3;g.add(t);return 44;},
- wynn(g){g.add(box(13,3,10,M.podium,0,1.5,0));const t=arcTower(12,3,.5,2.64,39,M.bronze);t.position.y=3;t.rotation.y=Math.PI*.9;g.add(t);return 46;},
- palazzo(g){g.add(box(11,4,10,M.stone,0,2,0));g.add(tbox(5,33,10,M.beigeT,0,0).translateY(4));g.add(tbox(9,24,4,M.beige,3,-4).translateY(4));g.add(mesh(new THREE.ConeGeometry(4,3,4),toon(0x6f9a88),0,38.5,0));return 44;},
- venetian(g){g.add(box(18,4,16,M.stone,0,2,0));const t=armTower(3,10,3.8,25,M.beige,.2);t.position.y=4;g.add(t);
-  g.add(box(1.8,17,1.8,toon(0xb5654f),-10,8.5,7));g.add(box(2.2,2,2.2,M.stone,-10,18,7));const c=mesh(new THREE.ConeGeometry(1.5,4.5,4),toon(0x6f9a88),-10,21.2,7);c.rotation.y=Math.PI/4;g.add(c);return 33;},
- expo(g){g.add(tbox(22,7,18,M.stone));g.add(box(22.4,2.5,.5,M.glassWarm,0,2.5,9.1));g.add(box(23,.7,19,M.podium,0,7.3,0));for(let i=0;i<6;i++)g.add(box(2,1,2,M.hallDark,-8+i*3.2,8.1,(i%2?3:-3)));return 10;},
- sphere(g){g.add(mesh(new THREE.CylinderGeometry(8,8.6,1.2,40),M.podium,0,.6,0));
-  const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d');x.fillStyle='#f6c21c';x.fillRect(0,0,2048,1024);
-  x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=2;for(let j=40;j<1024;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(2048,j);x.stroke();}for(let i=0;i<2048;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,1024);x.stroke();}
-  x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';x.font='600 270px "Barlow Condensed","Helvetica Neue",Arial,sans-serif';
-  for(let k=0;k<3;k++){const cx=341+k*683;x.fillText('BETA',cx,350);}
+/* 真实建筑轮廓：数据来自 OpenStreetMap。水平 1 单位 = 16.7 米，高度放大 1.5 倍以便辨认 */
+const SC=.06,VS=.09;
+/* 航拍地面：USGS 国家地图正射影像（公共领域）。覆盖东西 6100 米、南北 8501 米 */
+const AER={x0:-4000,z0:-2450,w:6100,h:8501.13,tex:null,on:[]};
+const aerM=new THREE.MeshLambertMaterial({transparent:true,depthWrite:false,emissive:0x000000});
+(function(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.filter='blur(16px)';g.fillStyle='#fff';g.fillRect(34,34,188,188);aerM.alphaMap=new THREE.CanvasTexture(c);})();
+const aerial=new THREE.Mesh(new THREE.PlaneGeometry(AER.w*SC,AER.h*SC),aerM);aerial.rotation.x=-Math.PI/2;aerial.position.set((AER.x0+AER.w/2)*SC,0,(AER.z0+AER.h/2)*SC);aerial.receiveShadow=true;aerial.visible=false;aerial.renderOrder=-1;city.add(aerial);
+new THREE.TextureLoader().load('lv-aerial.jpg',t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();AER.tex=t;aerM.map=t;aerM.emissiveMap=t;aerM.needsUpdate=true;aerial.visible=true;gh.visible=false;ground.material.color.set(0x9a9c9c);AER.on.forEach(f=>f(t));outer(t.image);applyLook();hiRes();},undefined,()=>console.log('lv-aerial.jpg 没有加载成功'));
+/* 核心区高清航拍：直接向 USGS 国家地图取 4 块更清晰的影像盖在上面，取不到就保持底图 */
+const AERS=[aerM];
+/* 航拍图以外：把同一张图虚化后镜像铺开，城市不会在边缘突然断掉，再由雾过渡到天际线 */
+function outer(img){try{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*img.height/img.width);const g=c.getContext('2d');g.filter='blur(7px) saturate(.8)';g.drawImage(img,-20,-20,c.width+40,c.height+40);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.anisotropy=8;const geo=new THREE.PlaneGeometry(AER.w*SC*7,AER.h*SC*7),U=geo.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*7-3,U.getY(i)*7-3);
+ const m=new THREE.MeshLambertMaterial({map:t,emissiveMap:t,emissive:0x000000});AERS.push(m);const p=new THREE.Mesh(geo,m);p.rotation.x=-Math.PI/2;p.position.set(aerial.position.x,-.2,aerial.position.z);p.receiveShadow=true;p.renderOrder=-2;city.add(p);}catch(e){}}
+function hiRes(){if(Math.min(innerWidth,innerHeight)<600||renderer.capabilities.maxTextureSize<4096)return;const KX=89910,KZ=110574.6,TW=1600,TD=1500,X0=-2300,Z0=-1500,L=new THREE.TextureLoader();
+ for(let r=0;r<2;r++)for(let c=0;c<2;c++){const xa=X0+c*TW,za=Z0+r*TD,w=-115.1530+xa/KX,e=-115.1530+(xa+TW)/KX,n=36.1295-za/KZ,s=36.1295-(za+TD)/KZ;
+  L.load('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox='+w+','+s+','+e+','+n+'&bboxSR=4326&imageSR=4326&size=2687,2048&format=jpg&f=image',t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+   const m=new THREE.MeshLambertMaterial({map:t,emissiveMap:t,emissive:0x000000,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});AERS.push(m);
+   const p=new THREE.Mesh(new THREE.PlaneGeometry(TW*SC,TD*SC),m);p.rotation.x=-Math.PI/2;p.position.set((xa+TW/2)*SC,.02,(za+TD/2)*SC);p.receiveShadow=true;city.add(p);applyLook();},undefined,()=>{});}}
+const VP={"north":{"c":[51,-388],"parts":[{"p":[-137.9,87.1,-138.0,87.0,-133.2,82.0,-133.5,67.9,-169.6,68.4,-169.6,66.4,-169.6,51.5,-183.9,51.6,-182.3,-65.8,-107.7,-66.5,-107.7,-75.0,-98.6,-75.1,-98.5,-66.3,-28.0,-66.5,-28.0,-77.8,-19.2,-77.7,-19.4,-66.1,24.6,-65.6,45.0,-65.5,44.8,-79.8,54.1,-79.9,54.3,-65.4,123.7,-65.5,123.6,84.1,202.0,83.7,214.9,83.7,214.9,74.0,214.8,42.5,303.4,42.5,303.2,87.1],"h":22,"m":"hall","fl":0}]},"central":{"c":[111,-178],"parts":[{"p":[-192.8,-119.0,-197.0,-123.4,244.0,-123.4,243.9,-88.6,340.7,-88.2,340.5,76.1,45.7,75.8,45.7,117.9,-88.7,117.9,-88.7,98.0,-75.7,98.0,-69.3,98.1,-68.5,48.0,-54.9,47.8,-54.9,35.8,-57.9,35.8,-57.8,23.4,-54.8,23.4,-54.8,-71.3,-48.1,-71.3,-48.0,-92.9,-48.0,-118.8],"h":24,"m":"hall","fl":0}]},"south":{"c":[224,79],"parts":[{"p":[-68.1,-138.5,-68.1,-130.7,-36.3,-130.7,-36.3,-108.2,-91.7,-108.3,-90.6,-38.6,330.4,-37.5,330.3,25.9,332.8,25.9,332.8,30.0,332.8,38.6,306.6,44.3,293.6,44.3,293.6,63.0,284.9,63.0,284.9,71.0,247.1,71.0,247.1,62.8,202.2,62.8,202.2,71.8,165.0,71.8,165.1,62.9,-53.2,62.7,-53.2,70.9,-171.2,71.4,-171.3,63.4,-214.9,62.4,-225.8,57.4,-231.5,46.9,-229.7,35.1,-220.5,26.1,-210.0,24.4,-209.3,26.1,-207.3,26.6,-210.7,-30.2,-192.8,-30.2,-192.8,-38.7,-192.8,-44.6,-183.5,-44.6,-183.1,-118.2,-202.6,-118.5,-202.4,-124.9,-202.4,-138.5],"h":26,"m":"hallDark","fl":0}]},"west":{"c":[-486,-462],"parts":[{"p":[-16.0,93.2,-25.0,108.9,-30.4,106.0,-33.3,111.5,-30.0,111.5,-39.7,129.7,-99.1,129.3,-87.4,107.4,-92.8,104.3,-80.0,90.5,-84.3,88.2,-71.5,74.2,-75.4,72.2,-61.9,58.6,-67.0,55.9,-55.1,41.3,-53.7,41.3,-52.2,41.9,9.4,-74.1,12.8,-81.7,14.5,-88.5,14.7,-95.9,13.7,-102.8,12.3,-109.3,-13.5,-174.4,-31.6,-186.1,-46.9,-225.5,-46.1,-226.7,-14.8,-226.2,-25.2,-254.8,138.5,-254.5,270.7,106.8,278.5,106.9,280.8,112.9,97.1,111.8,90.9,94.6],"h":30,"m":"hall","fl":0}]},"fb":{"c":[-594,-915],"parts":[{"p":[-137.9,111.0,-181.3,145.7,-63.9,156.3,24.0,156.9,60.4,150.6,60.5,152.2,71.2,153.1,87.7,154.4,87.8,152.5,190.9,153.3,193.5,-97.5,190.0,-103.4,89.0,-103.8,88.8,-96.8,88.8,-83.5,46.1,-76.2,72.4,-97.2,85.6,-108.0,57.3,-108.6,14.4,-89.4,-44.3,-115.0,-60.0,-110.1,-54.7,-105.2,-49.5,-100.4,-46.3,-80.1,-53.0,-75.9,-58.3,-72.5,-58.6,-76.8,-66.3,-73.0,-92.6,-16.9,-102.7,-1.8,-156.3,99.0,-143.2,100.0,-140.0,106.7],"h":28,"m":"podium","fl":0}]},"westgate":{"c":[129,-677],"parts":[{"p":[-60.4,-196.6,-13.5,-116.1,21.8,-92.9,30.3,-107.4,23.3,-111.5,30.0,-123.9,34.9,-121.1,38.5,-127.5,78.8,-104.5,70.1,-89.4,66.9,-91.1,61.6,-83.0,77.1,-72.7,95.9,-72.3,95.9,-63.8,125.7,-63.9,125.8,-38.0,101.8,-38.1,101.4,1.8,128.6,1.8,128.8,62.5,100.7,62.7,108.4,76.1,91.5,85.7,97.1,95.2,97.3,104.0,92.4,104.0,92.3,126.8,11.9,173.1,11.5,193.2,-113.9,193.7,-113.9,187.9,-124.3,187.9,-125.0,150.3,-137.8,150.3,-137.7,111.8,-124.6,112.0,-124.6,73.7,-114.7,73.7,-114.7,61.9,-57.3,27.9,-73.9,17.1,-65.2,4.4,-58.7,-8.0,-52.7,-34.8,-53.1,-45.5,-56.5,-66.9,-53.4,-68.1,-56.1,-79.4,-60.6,-81.5,-65.7,-84.4,-69.6,-89.4,-110.8,-167.2],"h":14,"m":"podium","fl":0}]},"rw":{"c":[-1193,-501],"parts":[{"p":[146.7,-88.8,143.4,-86.1,138.5,-91.7,98.1,-57.3,88.2,-67.2,97.8,-76.7,108.5,-87.2,88.2,-106.9,77.0,-97.1,70.0,-91.1,62.1,-100.2,65.3,-102.8,60.7,-108.0,69.7,-116.0,39.7,-142.6,26.3,-149.9,27.8,-153.3,15.4,-159.3,13.5,-155.8,2.9,-160.9,-8.7,-137.7,-25.6,-138.8,-27.2,-166.1,-52.3,-165.6,-52.0,-160.2,-51.1,-138.7,-64.1,-138.4,-95.1,-154.5,-119.0,-109.3,-187.6,-145.1,-204.2,-113.2,-133.3,-77.8,-164.4,-16.5,-149.2,-8.0,-143.9,-5.1,-145.8,-1.7,-158.3,20.9,-149.0,24.6,-151.4,29.3,-131.1,39.3,-128.7,35.7,-120.3,40.1,-108.7,17.9,-106.6,13.8,-87.2,23.6,-86.5,29.0,-79.5,45.0,-62.2,56.3,-54.0,58.1,-46.4,58.3,-30.0,51.5,-3.1,63.8,-9.9,78.3,-1.3,82.9,-2.2,140.6,-6.7,140.6,-6.7,167.1,-28.1,166.7,-42.6,179.1,-42.3,237.6,61.7,242.4,63.4,195.2,55.9,194.9,56.1,188.7,73.9,189.0,81.7,184.3,82.3,150.1,72.9,149.8,73.1,140.7,69.6,140.4,70.3,108.7,75.5,111.6,79.3,104.9,83.7,97.0,75.5,92.6,128.9,-15.3,144.6,-29.7,142.7,-32.0,174.3,-60.8,159.1,-76.2],"h":24,"m":"podium","fl":0}]},"encore":{"c":[-1060,70],"parts":[{"p":[83.8,227.2,131.5,62.0,148.7,67.2,168.0,73.0,158.1,105.5,181.5,112.5,219.0,-10.5,97.5,-46.9,94.4,-36.6,81.4,6.2,70.7,-5.0,72.8,-11.9,76.5,-11.4,80.2,-17.7,79.9,-22.6,77.7,-25.1,78.7,-31.1,62.0,-36.0,51.5,-39.9,7.4,-66.9,-27.7,-101.3,-51.7,-135.2,-73.9,-123.0,-71.0,-118.9,-72.9,-117.9,-80.2,-114.2,-94.9,-119.4,-99.2,-111.8,-110.3,-112.3,-121.2,-107.0,-158.0,-39.4,-160.9,-31.3,-160.2,-21.9,-151.7,-11.2,-127.8,1.6,-133.7,14.5,-120.7,22.6,-119.5,20.5,-110.8,24.3,-110.8,26.5,-104.1,29.8,-100.4,25.0,-52.7,45.4,-56.6,52.3,-39.5,57.6,-41.6,64.4,-33.4,66.9,-36.9,78.1,-47.8,113.2,-39.4,115.4,31.4,136.2,15.6,189.2,13.5,198.1,58.2,211.9,47.2,246.9,85.3,257.8,93.9,230.4,88.6,228.7],"h":18,"m":"podium","fl":0},{"p":[-68.9,-110.6,-55.6,-92.5,-39.2,-72.3,8.7,-31.3,32.5,-18.9,55.4,-10.8,70.7,-5.0,72.8,-11.9,76.5,-11.4,80.2,-17.7,79.9,-22.6,77.7,-25.1,78.7,-31.1,62.0,-36.0,37.9,-46.8,20.8,-57.5,7.4,-66.9,-27.7,-101.3,-36.7,-113.5,-46.0,-125.5,-52.2,-119.7,-56.2,-123.9,-64.1,-118.1,-62.1,-114.6],"h":192,"m":"bronze","fl":1}]},"wynn":{"c":[-1131,330],"parts":[{"p":[-4.6,91.3,2.1,93.4,0.7,95.6,3.1,97.3,6.2,98.5,9.1,98.7,10.8,98.5,12.0,95.8,17.1,97.7,22.4,83.4,24.6,74.7,30.1,27.3,27.7,-7.9,21.4,-43.1,11.5,-74.0,-1.0,-97.7,-20.0,-128.9,-25.6,-125.0,-27.3,-127.4,-35.7,-121.7,-34.3,-118.8,-39.1,-115.5,-20.8,-85.8,-7.0,-57.2,4.1,-15.8,6.7,16.5,5.0,48.9],"h":187,"m":"bronze","fl":1}]},"palazzo":{"c":[-1376,592],"parts":[{"p":[117.7,-6.8,148.5,71.1,148.5,75.6,19.4,72.9,18.5,102.3,-121.3,99.3,-120.6,86.2,-104.9,72.3,-86.6,74.0,-68.0,39.0,-70.2,31.7,-75.0,15.5,-123.0,-9.6,-103.2,-46.4,-93.9,-40.0,-89.2,-40.5,-84.6,-55.3,-78.9,-58.9,-80.7,-63.5,-87.3,-60.1,-91.4,-68.1,-72.1,-103.8,-60.8,-109.0,-42.5,-99.2,-33.5,-110.2,0.7,-91.3,6.7,-101.9,36.8,-85.5,73.1,-65.7,96.9,-41.5],"h":24,"m":"stone","fl":0},{"p":[75.2,-61.5,73.3,4.1,69.5,11.0,73.5,13.0,71.6,15.9,111.1,37.6,96.3,65.1,57.1,43.1,55.3,45.7,51.4,43.7,47.9,50.1,-7.1,87.6,-13.9,77.9,-17.8,81.1,-21.6,75.1,-18.0,72.1,-25.4,61.4,23.8,29.5,21.6,28.4,39.6,-5.1,42.1,-3.7,43.2,-61.6,53.8,-61.6,53.9,-67.6,63.6,-61.6],"h":196,"m":"beigeP","fl":1}]},"venetian":{"c":[-1481,865],"parts":[{"p":[-85.3,-177.2,-28.4,-174.1,-15.9,-173.4,123.9,-170.4,116.9,90.8,106.4,90.8,95.2,90.8,64.4,59.2,64.1,78.5,69.0,78.6,68.9,84.1,72.3,84.3,72.2,89.8,74.8,89.9,74.5,99.6,113.2,100.2,112.4,172.5,64.6,171.9,-69.4,170.7,-69.2,165.9,-69.1,159.4,-65.7,1.7,-93.6,1.1,-92.8,-18.8,-74.6,-18.3,-74.4,-24.9,-92.4,-25.5,-91.8,-58.6,-91.1,-90.8,-71.0,-90.4,-70.8,-95.4,-82.0,-94.6,-88.3,-125.4,-91.1,-124.7,-94.2,-119.4,-116.3,-130.8,-111.8,-139.6,-109.4,-144.3,-105.1,-143.9],"h":24,"m":"stone","fl":0},{"p":[-62.8,-0.8,32.5,0.9,41.9,-2.6,98.1,-55.6,119.7,-33.8,71.9,11.7,71.6,22.3,117.4,69.0,95.2,90.8,64.4,59.2,42.0,37.3,33.3,33.5,-63.6,31.3],"h":145,"m":"beigeP","fl":1}]},"expo":{"c":[-1185,809],"parts":[{"p":[166.7,206.9,-72.5,204.5,-72.0,193.5,-155.5,191.9,-150.8,37.1,-177.5,37.0,-171.7,-144.3,-42.6,-141.6,-36.3,-141.4,-35.8,-126.6,-29.1,-105.0,-19.4,-83.0,-15.6,-78.7,-0.6,-61.4,37.2,-27.4,58.8,-14.7,93.9,-0.6,127.2,7.1,160.9,10.0,166.3,14.3,168.2,22.4],"h":24,"m":"stone","fl":0}]},"aria":{"c":[-2180,2451],"parts":[{"p":[-230.0,-22.4,-224.0,91.5,-222.4,123.3,-210.6,122.6,-211.0,136.4,-222.3,139.1,-221.7,217.8,-221.6,243.8,-46.2,243.3,-46.5,176.7,-43.0,177.5,-38.8,192.2,-34.1,194.8,-28.1,194.8,9.9,195.2,15.7,193.0,21.5,189.0,24.7,183.6,25.1,105.2,72.7,104.1,102.7,105.2,140.3,58.7,120.0,56.2,103.8,47.7,90.0,32.3,83.7,16.7,82.7,-1.6,87.6,-18.7,98.9,-34.3,115.7,-45.4,128.6,-49.0,143.0,-49.3,144.3,-99.3,145.0,-112.5,155.7,-112.4,155.7,-139.8,153.7,-158.3,146.8,-159.0,146.4,-165.2,116.5,-173.2,98.7,-172.6,88.1,-170.8,74.1,-168.0,73.7,-171.6,59.3,-164.5,55.1,-156.3,47.9,-149.5,45.7,-141.1,34.5,-102.0,27.3,-100.5,26.4,-96.4,23.6,-91.1,12.0,-76.1,-4.8,-64.6,-21.3,-60.8,-19.1,-49.1,-44.7,-52.0,-52.5,-32.1,-88.0,-31.3,-198.5,-30.1,-209.3,-34.0,-215.2,-27.7,-219.0,-29.6,-222.3,-30.6],"h":20,"m":"podium","fl":0}]},"mgm":{"c":[-1583,3022],"parts":[{"p":[-158.0,10.1,-157.5,-2.9,-136.6,-2.1,-136.2,-10.3,-128.3,-10.0,-122.2,-18.3,-122.1,-35.6,-15.3,-35.6,-7.2,-34.9,-7.1,-95.9,1.1,-95.9,0.7,-155.1,37.4,-155.3,52.1,-155.1,52.1,-167.0,52.1,-182.0,87.2,-182.1,87.9,-144.7,102.4,-144.8,106.3,-148.3,119.9,-148.4,123.7,-144.6,123.7,-140.8,164.0,-140.7,164.0,-200.5,250.4,-200.6,291.9,-231.9,296.5,-232.3,300.7,-230.7,305.7,-225.8,307.6,-212.8,266.3,-179.8,265.7,-124.4,255.9,-124.5,255.8,-114.0,224.4,-114.3,223.6,-41.2,228.2,-41.2,233.7,-35.5,233.8,-22.9,229.5,-18.3,199.8,-18.0,200.0,-2.6,191.5,-2.6,191.6,6.5,156.9,40.4,125.0,40.6,125.2,87.2,120.3,91.6,107.5,91.5,103.3,86.6,103.3,82.8,103.2,40.2,89.3,40.3,89.5,100.1,48.9,100.2,48.9,95.2,46.6,93.1,-55.8,93.2,-55.8,101.0,-55.8,102.6,-54.0,102.6,-50.9,105.4,-52.0,108.0,-60.9,111.2,-62.8,108.7,-66.5,108.3,-74.9,112.1,-81.1,106.6,-91.2,109.1,-94.5,107.6,-100.7,107.3,-107.1,110.6,-111.3,108.4,-116.0,107.8,-122.8,111.7,-126.4,108.9,-130.7,107.2,-134.1,108.3,-136.4,111.1,-142.9,105.8,-152.4,101.4,-152.1,98.2,-152.8,95.1,-154.5,92.4,-156.8,90.5,-165.5,89.9,-167.1,81.5,-172.0,72.6,-172.0,53.6,-168.6,46.6,-165.3,46.8,-164.6,38.4,-164.5,36.8,-166.2,36.7,-168.7,40.2,-170.6,38.8,-164.7,26.3,-163.0,26.2,-160.1,26.4,-159.6,20.3,-159.3,17.3,-166.0,16.8,-167.3,18.0,-169.4,15.8,-165.4,6.9,-163.3,7.0,-163.4,9.9],"h":14,"m":"podium","fl":0}]},"mandalay":{"c":[-2008,4117],"parts":[{"p":[-161.6,-44.4,-161.6,-40.4,-161.7,87.4,-191.8,87.6,-191.6,133.1,-146.0,133.1,-137.2,131.4,-111.6,117.0,-101.5,134.7,-97.4,135.2,-87.7,131.4,-85.6,129.1,-82.9,124.0,-87.4,116.0,-75.6,109.4,-60.6,135.8,-45.6,127.3,-40.9,135.5,-18.2,122.7,-24.1,112.3,-12.0,105.6,-2.7,121.9,25.9,105.8,21.1,97.4,29.0,93.0,23.2,82.8,38.0,74.5,61.4,72.8,47.0,88.5,55.6,93.3,53.1,97.6,88.7,118.0,62.4,163.5,43.2,163.5,43.2,247.0,123.1,246.9,125.1,187.0,89.5,166.0,114.2,124.3,151.2,145.6,156.6,136.4,124.4,117.8,128.5,110.6,144.5,83.4,108.1,62.4,111.4,56.7,81.3,39.3,85.3,32.5,78.8,21.4,70.1,21.4,70.1,16.6,73.3,16.6,73.4,-12.1,68.1,-12.1,69.1,-70.0,55.8,-70.2,69.3,-88.2,71.8,-86.4,76.7,-92.7,74.3,-94.7,75.6,-96.7,59.5,-108.6,47.6,-92.4,44.7,-88.7,38.4,-92.5,35.9,-97.9,29.5,-100.3,23.5,-97.6,20.9,-91.5,22.7,-86.5,22.8,-73.5,16.8,-73.5,16.5,-88.2,-11.5,-88.4,-11.4,-117.4,-14.1,-117.4,-14.1,-122.4,-29.8,-122.5,-29.7,-144.8,-40.2,-145.7,-40.2,-146.7,-40.2,-151.0,-37.5,-150.9,-37.5,-171.5,-40.2,-171.5,-40.2,-176.8,-31.6,-176.9,-31.9,-255.6,-40.7,-255.5,-40.8,-264.0,-55.9,-263.6,-56.3,-254.1,-69.0,-254.1,-69.0,-251.5,-143.0,-251.6,-143.3,-133.8,-168.8,-133.6,-168.8,-129.8,-187.6,-129.7,-187.2,-83.0,-168.5,-83.0,-168.5,-77.8,-132.2,-78.0,-132.1,-72.2,-131.7,-44.1],"h":14,"m":"podium","fl":0},{"p":[36.5,-47.4,41.9,-52.7,51.0,-52.7,55.6,-47.4,56.6,31.4,62.1,44.6,65.3,48.4,69.2,52.0,137.5,91.2,139.1,98.2,134.1,106.6,127.0,108.4,59.9,69.9,54.4,68.3,40.2,67.6,36.4,68.7,32.4,70.3,-33.5,108.5,-40.9,106.5,-45.9,98.2,-43.8,91.3,23.9,52.3,27.8,48.4,31.0,44.1,36.1,31.4],"h":146,"m":"goldP","fl":1}]},"las":{"c":[239,4956],"parts":[{"p":[-137.7,-41.0,-112.1,-57.0,-108.2,-55.1,-102.4,-58.3,-105.7,-64.7,-95.3,-69.0,-92.3,-62.3,-89.4,-63.7,-67.5,-74.0,-69.6,-82.6,-64.2,-83.7,-72.4,-124.2,-126.3,-112.9,-115.2,-105.0,-132.9,-80.4,-227.9,-147.6,-210.2,-172.3,-134.8,-118.9,-73.8,-131.1,-76.5,-144.2,-80.6,-143.5,-90.1,-187.0,-87.3,-188.0,-97.8,-233.8,-97.5,-262.5,-73.2,-267.7,-73.9,-270.8,-65.5,-272.6,-59.4,-243.8,-46.9,-244.9,-30.4,-165.3,-9.8,-120.1,-14.3,-117.9,-16.7,-116.8,25.2,-26.0,29.4,-27.9,32.5,-29.3,53.6,16.8,93.6,68.0,90.6,70.5,89.9,71.1,99.8,84.2,116.4,94.7,130.3,112.9,134.6,110.7,139.4,108.1,97.6,16.5,98.8,15.9,110.2,11.0,82.1,-51.5,144.9,-78.9,147.8,-82.3,154.5,-69.5,172.1,-31.6,167.9,-29.8,194.6,28.6,196.5,27.7,199.8,34.9,194.0,37.5,193.0,35.4,161.1,49.9,162.3,52.5,156.0,55.3,151.0,44.3,134.5,51.8,138.3,60.0,133.6,62.2,154.9,110.7,128.9,122.5,130.6,130.7,134.0,154.7,73.0,160.3,63.0,147.0,57.0,151.1,54.2,147.9,4.3,125.2,-103.8,161.9,-105.0,161.1,-106.6,156.5,-108.6,150.6,-104.1,149.2,7.4,112.4,57.2,133.1,68.1,125.3,63.0,118.9,49.1,128.5,34.0,107.4,29.0,111.2,26.3,108.5,18.2,114.7,-10.4,77.6,-6.7,74.3,-14.1,64.2,-4.1,56.0,-27.9,27.4,-54.1,46.9,-21.0,118.4,-52.0,131.0,-94.5,39.0,-64.6,25.6,-58.5,39.1,-21.3,10.6,-41.8,-13.7,-72.1,0.0,-68.7,6.7,-75.9,9.4,-77.9,5.8,-81.8,8.1,-113.4,18.4,-117.4,18.0,-121.8,17.4,-154.3,2.2,-148.9,-21.6,-145.2,-31.9,-142.1,-32.3],"h":14,"m":"hallDark","fl":0}]},"sphere":{"c":[-817,915],"parts":[],"r":87},"plaza":{"c":[-187,-179],"parts":[]}};
+const BAY=4.2,FLOOR=3.6,FN=8;
+function facade(base,glass,o){o=o||{};const u=64,W=FN*u,mkc=()=>{const k=document.createElement('canvas');k.width=k.height=W;return k;},c=mkc(),e=mkc(),r=mkc(),g=c.getContext('2d'),h=e.getContext('2d'),q=r.getContext('2d');
+ const WALL='rgb(0,'+Math.round((o.rough||.82)*255)+',0)',GLS='rgb(0,30,'+Math.round((o.gm==null?.72:o.gm)*255)+')';
+ g.fillStyle=base;g.fillRect(0,0,W,W);h.fillStyle='#000';h.fillRect(0,0,W,W);q.fillStyle=WALL;q.fillRect(0,0,W,W);
+ const pane=(x,y,w,hh,litP)=>{const v=rnd(),gr=g.createLinearGradient(0,y,0,y+hh);g.fillStyle=glass;g.fillRect(x,y,w,hh);
+  gr.addColorStop(0,'rgba(255,255,255,'+(.10+v*.16).toFixed(2)+')');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(8,14,30,'+(.18+v*.3).toFixed(2)+')');g.fillStyle=gr;g.fillRect(x,y,w,hh);
+  if(o.blinds&&rnd()<.3){g.fillStyle='rgba(236,230,214,.55)';g.fillRect(x,y,w,hh*(.25+rnd()*.5));}
+  q.fillStyle=GLS;q.fillRect(x,y,w,hh);
+  if(rnd()<litP){h.globalAlpha=.45+rnd()*.55;h.fillStyle=rnd()<.8?'#ffd9a0':'#cfe4ff';h.fillRect(x+1,y+1,w-2,hh-2);h.globalAlpha=1;}};
+ for(let y=0;y<FN;y++)for(let x=0;x<FN;x++){const X=x*u,Y=y*u;
+  if(o.panel){g.fillStyle='rgba(20,33,61,.13)';g.fillRect(X,Y,2,u);if(y%2===0)g.fillRect(X,Y,u,2);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(X+2,Y,1,u);
+   if(y===FN-1){pane(X+3,Y+6,u-6,u-10,1);g.fillStyle='rgba(20,33,61,.5)';g.fillRect(X+u/2-1,Y+6,2,u-10);}
+   else if(y===FN-2&&o.store){pane(X+3,Y+20,u-6,u-24,.6);}continue;}
+  if(o.band){const v=rnd();g.fillStyle=glass;g.fillRect(X,Y,u,u);g.fillStyle=v<.5?'rgba(255,255,255,'+(v*.08).toFixed(3)+')':'rgba(8,14,30,'+((v-.5)*.12).toFixed(3)+')';g.fillRect(X,Y,u,u);q.fillStyle=GLS;q.fillRect(X,Y,u,u);if(rnd()<(o.lit||.4)){h.globalAlpha=.45+rnd()*.55;h.fillStyle=rnd()<.8?'#ffd9a0':'#cfe4ff';h.fillRect(X+2,Y+2,u-4,u-10);h.globalAlpha=1;}g.globalAlpha=.3;g.fillStyle=base;g.fillRect(X,Y+u-5,u,5);g.globalAlpha=1;
+   g.fillStyle='rgba(10,16,30,.12)';g.fillRect(X,Y,1,u);if(y%4===3){g.fillStyle='rgba(255,246,228,.42)';g.fillRect(X,Y+u-6,u,6);}continue;}
+  pane(X+12,Y+12,u-24,u-30,o.lit||.4);g.fillStyle='rgba(10,16,30,.35)';g.fillRect(X+u/2-1,Y+12,2,u-30);g.fillRect(X+12,Y+10,u-24,2);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(X+10,Y+u-18,u-20,3);
+  g.fillStyle='rgba(20,33,61,.07)';g.fillRect(X,Y+u-2,u,2);}
+ const mk=(cv,lin)=>{const t=new THREE.CanvasTexture(cv);if(!lin)t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/(FN*BAY*SC),1/(FN*FLOOR*VS));t.anisotropy=8;return t;};
+ const rm=mk(r,1),m=new THREE.MeshStandardMaterial({map:mk(c),emissiveMap:mk(e),emissive:0xffffff,emissiveIntensity:0,roughness:1,metalness:1,roughnessMap:rm,metalnessMap:rm,vertexColors:!!o.vc});NIGHT_EM.push(m);return m;}
+/* 真实外墙照片（ambientCG，CC0）：加载成功后替换掉画出来的窗格，失败则保持原样 */
+const PHOTOFAC={};
+function usePhoto(mat,file,tile,tint,rough,metal){(PHOTOFAC[file]=PHOTOFAC[file]||new Promise(res=>new THREE.TextureLoader().load(file,t=>{t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/((tile[1]||tile)*SC),1/((tile[0]||tile)*VS));t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t);},undefined,()=>res(null))))
+ .then(t=>{if(!t)return;mat.map=t;mat.roughnessMap=null;mat.metalnessMap=null;mat.roughness=rough;mat.metalness=metal;if(tint!=null)mat.color.set(tint);mat.needsUpdate=true;});return mat;}
+M.roofTop=toon(0xcfccc5);M.roofPhoto=new THREE.MeshLambertMaterial({color:0xcfccc5});AER.on.push(t=>{M.roofPhoto.map=t;M.roofPhoto.color.set(0xffffff);M.roofPhoto.needsUpdate=true;});let curC=null;const NEWER={west:1,fb:1,rw:1};M.podium=toon(0xcfcfcb);M.stone=toon(0xd6cab2);
+M.hall=facade('#dfe2e5','#5f7f9c',{panel:1,store:1,rough:.55});M.hallDark=facade('#bfc6cf','#5f7f9c',{panel:1,rough:.55});
+M.blue=facade('#4f6f96','#7fa9d8',{band:1,gm:.85});M.bronze=facade('#8a5a36','#b9804f',{band:1,gm:.85});
+M.red=facade('#6e2a27','#b5524a',{band:1,gm:.8});M.silver=facade('#7f90a3','#b3c5d8',{band:1,gm:.85});
+M.beigeP=facade('#d9c9a6','#5d6e84',{blinds:1});M.goldP=facade('#9a7826','#d9b24c',{band:1,gm:.9});
+[['blue',0xa8c8f0],['bronze',0xe2a472],['red',0xd8705f],['silver',0xdfe6ee],['goldP',0xe8c460]].forEach(k=>usePhoto(M[k[0]],'fac-glass.jpg',[42,120],k[1],.28,.5));usePhoto(M.beigeP,'fac-pier.jpg',45,0xffffff,.7,.1);
+const CITY_INK=new THREE.LineBasicMaterial({color:INKC,transparent:true,opacity:.5});let nightPts=null;
+function sideV(geo){const G=geo.groups[1];if(!G)return;const P=geo.attributes.position,U=geo.attributes.uv;for(let i=G.start;i<G.start+G.count;i++)U.setY(i,P.getY(i));}
+function prism(flat,hM,mat,floors){const s=new THREE.Shape();for(let i=0;i<flat.length;i+=2){const x=flat[i]*SC,y=-flat[i+1]*SC;i?s.lineTo(x,y):s.moveTo(x,y);}
+ const h=hM*VS,geo=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);const g=new THREE.Group();let rm=M.roofTop;sideV(geo);if(curC&&geo.groups.length>1){rm=M.roofPhoto;const P=geo.attributes.position,U=geo.attributes.uv,G=geo.groups[0];for(let i=G.start;i<G.start+G.count;i++)U.setXY(i,(P.getX(i)/SC+curC[0]-AER.x0)/AER.w,1-(P.getZ(i)/SC+curC[1]-AER.z0)/AER.h);}g.add(mesh(geo,[rm,mat]));
+ if(false)for(let y=1.1;y<h-.4;y+=1.1){const pts=[];for(let i=0;i<=flat.length;i+=2){const k=i%flat.length;pts.push(new THREE.Vector3(flat[k]*SC,y,flat[k+1]*SC));}g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),INK_SOFT));}
+ g.userData.top=h;return g;}
+const EXTRA={
+ fb(g){const t=arcTower(18,1.7,1.3,1.84,20,M.blue);t.position.y=28*VS;g.add(t);return 28*VS+20;},
+ rw(g){const t=arcTower(14,1.6,1.2,1.94,18,M.red);t.position.set(2,24*VS,0);g.add(t);return 24*VS+18;},
+ westgate(g){const t=armTower(3,5,1.5,9.5,M.white,.5);t.position.y=14*VS;g.add(t);return 14*VS+10.5;},
+ aria(g){const a=arcTower(7,1.6,.9,2.24,16,M.silver);a.position.set(-1,20*VS,-1);g.add(a);const b=arcTower(7,1.6,.9,2.24,13.5,M.silver);b.position.set(1.5,20*VS,1.5);b.rotation.y=Math.PI*.8;g.add(b);return 20*VS+16;},
+ mgm(g){const t=armTower(4,6,1.7,8,M.green,.4);t.position.y=14*VS;g.add(t);return 14*VS+9;},
+ plaza(g){g.add(box(6,.25,6,M.podium,0,.12,0));for(let i=0;i<4;i++)g.add(mesh(new THREE.ConeGeometry(.8,1.3,4),M.roof,-1.8+i*1.2,.9,(i%2?1.4:-1.4)));
+  const ring=mesh(new THREE.TorusGeometry(1.5,.16,8,28),flat(0xd9508a),0,.45,0,'flat');ring.rotation.x=Math.PI/2;g.add(ring);return 3;},
+ sphere(g,vp){const R=vp.r*SC;g.add(mesh(new THREE.CylinderGeometry(R*.8,R*.86,.6,40),M.podium,0,.3,0));
+  const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
+  const dots=document.createElement('canvas');dots.width=1024;dots.height=512;const d=dots.getContext('2d');d.fillStyle='rgba(3,5,12,.5)';for(let i=0;i<1024;i+=6)d.fillRect(i,0,1.5,512);for(let j=0;j<512;j+=6)d.fillRect(0,j,1024,1.5);
+  let logo=null;const im=new Image();im.onload=()=>{const k=document.createElement('canvas');k.width=im.width;k.height=im.height;const q=k.getContext('2d');q.drawImage(im,0,0);
+   try{const D=q.getImageData(0,0,k.width,k.height),p=D.data;for(let i=0;i<p.length;i+=4)if(p[i+3]>0&&p[i]+p[i+1]+p[i+2]<300){p[i]=p[i+1]=p[i+2]=255;}else if(p[i+3]>0&&p[i]>235&&p[i+1]>235&&p[i+2]>235)p[i+3]=0;q.putImageData(D,0,0);logo=k;}catch(err){logo=null;}};im.src='beta-logo.png';
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;
-  const geo=new THREE.SphereGeometry(7.6,48,32,0,Math.PI*2,0,Math.PI*.62);g.add(mesh(geo,new THREE.MeshBasicMaterial({map:t}),0,2.4,0,'flat'));
-  const o=mesh(geo,new THREE.MeshBasicMaterial({color:INKC,side:THREE.BackSide}),0,2.4,0,'flat');o.scale.setScalar(1.025);g.add(o);g.userData.spin=t;return 13;},
- aria(g){g.add(box(16,4,14,M.podium,0,2,0));const a=arcTower(14,3.2,.9,2.24,32,M.silver);a.position.set(-2,4,-2);g.add(a);const b=arcTower(14,3.2,.9,2.24,27,M.silver);b.position.set(3,4,3);b.rotation.y=Math.PI*.8;g.add(b);return 39;},
- mgm(g){g.add(box(16,2.5,16,M.podium,0,1.25,0));const t=armTower(4,11,3.6,18,M.green,.4);t.position.y=2.5;g.add(t);return 23;},
- mandalay(g){g.add(box(16,3,14,M.podium,0,1.5,0));const t=armTower(3,11,3.6,27,M.gold,.9);t.position.y=3;g.add(t);return 33;},
- las(g){g.add(tbox(30,2.6,8,M.hallDark));g.add(box(30.4,1,.4,M.glassCool,0,1.4,4.1));g.add(mesh(new THREE.CylinderGeometry(.8,1,12,8),M.hall,12,6,-6));g.add(mesh(new THREE.CylinderGeometry(1.8,1.2,2,8),M.glassCool,12,13,-6));
-  const rw=mesh(new THREE.PlaneGeometry(70,4),flat(0xb9bfcc),0,.06,14,'flat');rw.rotation.x=-Math.PI/2;g.add(rw);for(let i=0;i<14;i++){const d=mesh(new THREE.PlaneGeometry(2,.4),M.paper,-32+i*5,.08,14,'flat');d.rotation.x=-Math.PI/2;g.add(d);}return 16;}
+  const paint=tm=>{x.globalCompositeOperation='source-over';x.fillStyle='#060914';x.fillRect(0,0,1024,512);x.globalCompositeOperation='lighter';x.lineCap='round';
+   for(let k=0;k<5;k++){x.beginPath();for(let px=0;px<=1024;px+=16){const y=250+k*34-60+Math.sin(px/1024*6.283*(1+k%3)+tm*(.5+k*.13)+k*1.9)*(46+k*9)+Math.sin(px/1024*6.283*2-tm*.31+k)*18;px?x.lineTo(px,y):x.moveTo(px,y);}
+    x.strokeStyle=k%2?'rgba(255,214,90,'+(.16+k*.02)+')':'rgba(246,170,28,'+(.2+k*.02)+')';x.lineWidth=64-k*9;x.stroke();}
+   const gl=x.createLinearGradient(0,0,0,512);gl.addColorStop(0,'rgba(246,194,28,.22)');gl.addColorStop(.35,'rgba(246,194,28,0)');gl.addColorStop(1,'rgba(40,70,160,.25)');x.fillStyle=gl;x.fillRect(0,0,1024,512);
+   x.globalCompositeOperation='source-over';x.drawImage(dots,0,0);
+   if(logo){const w=250,h=w*logo.height/logo.width;for(let k=0;k<3;k++)x.drawImage(logo,171+k*341-w/2,245-h/2,w,h);}t.needsUpdate=true;};paint(0);
+  const geo=new THREE.SphereGeometry(R,56,36,0,Math.PI*2,0,Math.PI*.74),sm=new THREE.MeshBasicMaterial({map:t});g.userData.mat=sm;g.userData.paint=paint;g.add(mesh(geo,sm,0,R*.69+.5,0,'flat'));
+  return R*1.75;}
 };
 const labels=[];
 function addLabel(text,obj,h,cls,extra){const el=document.createElement('div');el.className='lbl '+(cls||'');el.textContent=text;if(extra){const b=document.createElement('b');b.textContent=extra;el.appendChild(b);}LB.appendChild(el);const L={el,obj,h,show:true,dim:false};labels.push(L);return L;}
-VENUES.forEach(v=>{const g=new THREE.Group();g.position.copy(P(v.x,v.z));curInk=v.ink=new THREE.LineBasicMaterial({color:INKC});v.h=builders[v.id](g);curInk=INK;g.userData.venue=v;v.g=g;city.add(g);
- const bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());v.rad=Math.max(sz.x,sz.z)*.62;city.add(ao(sz.x*1.55,sz.z*1.55,ct.x,ct.z));
- v.label=addLabel(v.n,g,v.h+2,v.booths.length?'has':'',v.booths.length?v.booths.length+' 个展台':'');v.label.mode='city';});
-(function filler(){const mats=[M.fill,M.fillB,M.fillC];let n=0,tries=0;while(n<260&&tries<4000){tries++;const x=-3.3+rnd()*4.4,z=-1.6+rnd()*7.4;
- if(VENUES.some(v=>Math.hypot(v.x-x,v.z-z)<(v.id==='las'?.75:.3)))continue;
- const w=4+rnd()*7,d=4+rnd()*7,h=1.2+rnd()*rnd()*10,m=mats[n%3],b=h>5?tbox(w,h,d,M.fillWin,x*S,z*S):box(w,h,d,m,x*S,h/2,z*S);city.add(b);city.add(ao(w*1.7,d*1.7,x*S,z*S));
- if(h>3&&rnd()<.45){const k=.45+rnd()*.25,u=box(w*k,h*.35,d*k,mats[(n+1)%3],x*S+(rnd()-.5)*w*.2,h+h*.175,z*S+(rnd()-.5)*d*.2);city.add(u);}n++;}})();
-(function trees(){const ok=treeSpots.filter(p=>!VENUES.some(v=>Math.hypot(v.g.position.x-p[0],v.g.position.z-p[1])<v.rad+3));
- VENUES.forEach(v=>{if(v.id==='las')return;for(let i=0;i<10;i++){const a=rnd()*6.283,r=v.rad+4+rnd()*5;ok.push([v.g.position.x+Math.cos(a)*r,v.g.position.z+Math.sin(a)*r]);}});
- const crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.2,1),new THREE.MeshStandardMaterial({color:0xa7bca0,roughness:1,flatShading:true}),ok.length),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.18,1.3,5),new THREE.MeshStandardMaterial({color:0x8d8273,roughness:1}),ok.length),o=new THREE.Object3D();
- ok.forEach((p,i)=>{const k=.75+rnd()*.6;o.position.set(p[0],1.3+1.0*k,p[1]);o.scale.set(k,k*(.9+rnd()*.3),k);o.rotation.y=rnd()*6;o.updateMatrix();crown.setMatrixAt(i,o.matrix);o.position.set(p[0],.65,p[1]);o.scale.set(1,1,1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);});
- crown.castShadow=true;crown.receiveShadow=true;city.add(crown);city.add(trunk);})();
+VENUES.forEach(v=>{const vp=VP[v.id],g=new THREE.Group();g.position.set(vp.c[0]*SC,0,vp.c[1]*SC);curInk=v.ink=new THREE.LineBasicMaterial({color:INKC,transparent:true,opacity:.4});let top=1.5;curC=NEWER[v.id]?null:vp.c;
+ vp.parts.forEach(p=>{const m=prism(p.p,p.h,M[p.m],p.fl);g.add(m);top=Math.max(top,m.userData.top);});
+ if(EXTRA[v.id])top=Math.max(top,EXTRA[v.id](g,vp));curInk=INK;v.h=top;g.userData.venue=v;v.g=g;city.add(g);
+ const bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());city.add(ao(sz.x*1.4,sz.z*1.4,ct.x,ct.z));
+ v.label=addLabel(v.n,g,v.h+1.5,v.booths.length?'has':'',v.booths.length?v.booths.length+' 个展台 ›':'');v.label.mode='city';v.label.el.onclick=()=>enter(v);});
+fetch('buildings.json').then(r=>r.json()).then(D=>{const pos=[],col=[],uv=[],iR=[],iW=[],ln=[];
+ const PAL=[[.84,.82,.77],[.80,.74,.62],[.72,.73,.75],[.76,.66,.55],[.68,.74,.80],[.83,.80,.72]];
+ D.forEach((b,bi)=>{const h=b[0]*VS,base=pos.length/3,pc=PAL[(bi*7)%PAL.length],k=.9+((bi*37)%11)/11*.1,pts=[];
+  for(let i=1;i<b.length;i+=2){const x=b[i]*SC,z=b[i+1]*SC,p=pts[pts.length-1];if(p&&p.x===x&&p.y===z)continue;pts.push(new THREE.Vector2(x,z));}
+  if(pts.length>1&&pts[0].equals(pts[pts.length-1]))pts.pop();const n=pts.length;if(n<3)return;
+  pts.forEach(p=>{pos.push(p.x,h,p.y);col.push(1,1,1);uv.push((p.x/SC-AER.x0)/AER.w,1-(p.y/SC-AER.z0)/AER.h);});
+  THREE.ShapeUtils.triangulateShape(pts.slice(),[]).forEach(f=>iR.push(base+f[0],base+f[1],base+f[2]));
+  let acc=0;for(let i=0;i<n;i++){const a=pts[i],c=pts[(i+1)%n],w=pos.length/3,L=a.distanceTo(c),hp=h+(b[0]>6?.11:.05);pos.push(a.x,hp,a.y,c.x,hp,c.y,c.x,0,c.y,a.x,0,a.y);for(let q=0;q<4;q++){const d=q<2?1:.7;col.push(pc[0]*k*d,pc[1]*k*d,pc[2]*k*d);}
+   uv.push(acc,h,acc+L,h,acc+L,0,acc,0);acc+=L;iW.push(w,w+1,w+2,w,w+2,w+3);ln.push(a.x,hp,a.y,c.x,hp,c.y);}});
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setIndex(iR.concat(iW));geo.addGroup(0,iR.length,0);geo.addGroup(iR.length,iW.length,1);geo.computeVertexNormals();
+ const roofM=new THREE.MeshLambertMaterial({color:0xbdbab3,side:THREE.DoubleSide});const setRoof=t=>{roofM.map=t;roofM.color.set(0xffffff);roofM.needsUpdate=true;};AER.tex?setRoof(AER.tex):AER.on.push(setRoof);const wallM=facade('#ffffff','#74859a',{vc:1,lit:.3,blinds:1,gm:.6});wallM.side=THREE.DoubleSide;usePhoto(wallM,'fac-pier.jpg',45,null,.7,.1);
+ const m=new THREE.Mesh(geo,[roofM,wallM]);m.castShadow=true;m.receiveShadow=true;city.add(m);
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(ln,3));city.add(new THREE.LineSegments(lg,CITY_INK));applyLook();
+}).catch(e=>console.log('buildings.json 没有加载成功',e));
 
 /* ---------- 天空、白天和夜晚 ---------- */
 function skyTex(stops){const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);stops.forEach(k=>gr.addColorStop(k[0],k[1]));g.fillStyle=gr;g.fillRect(0,0,16,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;}
@@ -327,56 +408,54 @@ const clouds=new THREE.Group();scene.add(clouds);
  for(let i=0;i<5;i++){const sh=new THREE.Mesh(new THREE.PlaneGeometry(380,260),aoMat);sh.rotation.x=-Math.PI/2;sh.position.set(-700+i*330+rnd()*120,.05,-200+rnd()*700);sh.userData.v=.09;sh.userData.wrap=1;clouds.add(sh);}})();
 const stars=(()=>{const g=new THREE.BufferGeometry(),a=[];for(let i=0;i<700;i++){const t=rnd()*6.283,r=1900+rnd()*900;a.push(Math.cos(t)*r,120+rnd()*1700,Math.sin(t)*r);}g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false}));p.visible=false;scene.add(p);return p;})();
 const NEON={central:0x4fd8ff,north:0x7df0c2,south:0xb18cff,west:0xff7ad9,plaza:0xff5fa2,fb:0x4fd8ff,westgate:0x7df0c2,rw:0xff4d6d,encore:0xffb347,wynn:0xffb347,palazzo:0xffd27a,venetian:0xffd27a,expo:0xff7ad9,sphere:0xffe14d,aria:0xb18cff,mgm:0x5dff9a,mandalay:0xffd24d,las:0x4fd8ff};
-let mode='day',useBloom=false;
+const ENV=(()=>{const pm=new THREE.PMREMGenerator(renderer),mk=st=>{const c=document.createElement('canvas');c.width=32;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);st.forEach(k=>gr.addColorStop(k[0],k[1]));g.fillStyle=gr;g.fillRect(0,0,32,256);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sc=new THREE.Scene();sc.add(new THREE.Mesh(new THREE.SphereGeometry(50,24,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})));const rt=pm.fromScene(sc,.03).texture;t.dispose();return rt;};
+ const o={day:mk([[0,'#2f7fd6'],[.3,'#7db6ea'],[.47,'#eef5fb'],[.5,'#f6f3ea'],[.54,'#a9a294'],[1,'#5f5a52']]),night:mk([[0,'#01020a'],[.4,'#060a22'],[.49,'#3a2358'],[.52,'#241a38'],[1,'#05060c']])};pm.dispose();return o;})();
+const mtn=(()=>{const N=220,geo=new THREE.CylinderGeometry(1380,1380,1,N,1,true),P=geo.attributes.position;const hh=[];for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;hh.push(34+Math.sin(a*3+1)*16+Math.sin(a*7+2)*10+Math.sin(a*17)*6+Math.sin(a*41+3)*3.5+(Math.cos(a-2.6)>0?Math.cos(a-2.6)*38:0));}
+ for(let i=0;i<P.count;i++)P.setY(i,P.getY(i)>0?hh[i%(N+1)]:-2);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x8fa3bb,side:THREE.BackSide,fog:false}));m.position.set(-60,0,140);m.visible=false;city.add(m);return m;})();
+/* 白天的天空：Poly Haven 的真实晴空全景（CC0） */
+const FOGC=0xa6aec0;
+const dome=new THREE.Mesh(new THREE.SphereGeometry(2600,48,16,0,Math.PI*2,0,Math.PI/2+.06),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,toneMapped:false,depthWrite:false}));dome.rotation.y=Math.PI;dome.renderOrder=-5;dome.visible=false;dome.userData.ok=false;scene.add(dome);
+(function(){const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#000');gr.addColorStop(.55,'#555');gr.addColorStop(.9,'#fff');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(0,0,4,128);
+ const hz=new THREE.Mesh(new THREE.CylinderGeometry(2540,2540,560,48,1,true),new THREE.MeshBasicMaterial({color:FOGC,alphaMap:new THREE.CanvasTexture(c),transparent:true,side:THREE.BackSide,fog:false,depthWrite:false}));hz.position.y=250;hz.renderOrder=-4;dome.add(hz);})();
+new THREE.TextureLoader().load('lv-sky.jpg',t=>{t.encoding=THREE.sRGBEncoding;dome.material.map=t;dome.material.needsUpdate=true;dome.userData.ok=true;applyLook();},undefined,()=>console.log('lv-sky.jpg 没有加载成功'));
+let mode='day',useBloom=false,bloomPass=null;
 function applyLook(){const n=mode==='night'&&!inVenue;
  scene.background=n?SKY.night:SKY.day;scene.fog.color.set(n?0x02030a:0xdcebf7);
- hemi.intensity=n?.07:.74;hemi.color.set(n?0x7088ff:0xffffff);hemi.groundColor.set(n?0x140c24:0xcfc7b6);sun.intensity=n?.07:.66;sun.color.set(n?0x9db4ff:0xfff3df);
- INK.color.set(n?0x1c2748:INKC);INK_SOFT.color.set(n?0x7f9fe6:INKC);INK_SOFT.opacity=n?.5:.32;
+ hemi.intensity=n?.07:.2;hemi.color.set(n?0x7088ff:0xffffff);hemi.groundColor.set(n?0x140c24:0xcfc7b6);sun.intensity=n?.07:.78;sun.color.set(n?0x9db4ff:0xfff3df);
+ INK.color.set(n?0x1c2748:INKC);INK_SOFT.color.set(n?0x7f9fe6:INKC);INK_SOFT.opacity=n?.45:.03;
  VENUES.forEach(v=>v.ink.color.set(n?NEON[v.id]:INKC));
  NIGHT_EM.forEach(m=>{m.emissiveIntensity=n?1.1:0;});TINT.forEach(m=>{m.emissive.copy(m.color).multiplyScalar(n?.14:0);});
  [M.glassCool,M.glassWarm].forEach(m=>{m.emissive.copy(m.color).multiplyScalar(n?.45:0);});
  roadM.color.set(n?0x05070f:0xe3dccc);curbM.color.set(n?0x101a3c:0xcfc7b4);dashM.color.set(n?0xffb84d:0xfbf8f1);
- clouds.visible=!n&&!inVenue;stars.visible=n;gh.material.opacity=n?.04:.45;useBloom=n;
- document.documentElement.dataset.mode=n?'night':'day';
+ CITY_INK.color.set(n?0x2c3d72:0x6b7280);CITY_INK.opacity=n?.5:.06;VENUES.forEach(v=>{v.ink.opacity=n?1:.14;});scene.environment=n?ENV.night:ENV.day;mtn.material.color.set(n?0x070a18:0x9fb4cc);AERS.forEach(m=>{m.color.set(n?0x4a5578:0xffffff);m.emissive.set(n?0x0d1326:0x000000);});const sk=dome.userData.ok&&!n&&!inVenue;dome.visible=sk;if(sk){scene.fog.color.set(FOGC);ground.material.color.set(0xa9afc0);}scene.fog.near=(sk?300:380)*PK;scene.fog.far=(sk?1250:1500)*Math.max(1,PK*.8);clouds.visible=!n&&!inVenue&&!dome.userData.ok;stars.visible=n;gh.material.opacity=n?.03:.1;useBloom=n;
+ const iv=!!inVenue;
+ document.getElementById('modes').style.display=iv?'none':'';
+ document.documentElement.dataset.mode=(n||iv)?'night':'day';
  document.querySelectorAll('#modes .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.m===mode)));}
 document.querySelectorAll('#modes .chip').forEach(c=>c.onclick=()=>{mode=c.dataset.m;applyLook();});
 
-/* ---------- 场馆内部 ---------- */
-const inside=new THREE.Group();inside.visible=false;scene.add(inside);
-const COLORS={ok:0x2e9e6b,wait:0xd99a1c,no:0xd13b3b,free:0x2f6fd6};
-function signTex(b){const dark=!!b.it,c=document.createElement('canvas');c.width=768;c.height=452;const x=c.getContext('2d');
- const bg=dark?'#14213d':'#fbf8f1',fg=dark?'#fbf8f1':'#14213d',mute=dark?'rgba(251,248,241,.6)':'rgba(20,33,61,.55)';
- x.fillStyle=bg;x.fillRect(0,0,768,452);x.textBaseline='middle';
- if(b.it){const col='#'+COLORS[b.it.st].toString(16).padStart(6,'0');x.fillStyle=col;x.beginPath();x.arc(58,60,10,0,7);x.fill();x.fillStyle=fg;x.textAlign='left';x.font='500 34px "Barlow Condensed","PingFang SC","Microsoft YaHei",sans-serif';x.fillText(b.it.d+'  ·  '+b.it.time,82,62);}
- x.fillStyle=fg;x.textAlign='center';let fs=132;do{x.font='600 '+fs+'px "Barlow Condensed","PingFang SC","Microsoft YaHei",sans-serif';fs-=4;}while(x.measureText(b.n).width>660&&fs>30);x.fillText(b.n,384,226);
- x.fillStyle=mute;x.fillRect(354,318,60,3);x.font='500 34px "Barlow Condensed","PingFang SC","Microsoft YaHei",sans-serif';x.fillText(b.b.split('').join(/[\u4e00-\u9fff]/.test(b.b)?'':'\u200a'),384,372);
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
-function floorText(text,w){const c=document.createElement('canvas');c.width=1024;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(20,33,61,.6)';x.font='500 34px "PingFang SC","Microsoft YaHei",sans-serif';x.textBaseline='middle';let s=text;while(x.measureText(s).width>1000&&s.length>4)s=s.slice(0,-2);x.fillText(s,4,32);
- const t=new THREE.CanvasTexture(c);const m=mesh(new THREE.PlaneGeometry(w,w*64/1024),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),0,.12,0,'flat');m.rotation.x=-Math.PI/2;return m;}
-let booths3d=[],selRing=null,inVenue=null;
-function buildInside(v){while(inside.children.length)inside.remove(inside.children[0]);booths3d=[];
- const zones=[];v.booths.forEach(b=>{let z=zones.find(q=>q.name===b.z);if(!z){z={name:b.z,list:[]};zones.push(z);}z.list.push(b);});
- const cols=5,dx=14,dz=11;let zc=0,maxW=0;const items=[];
- zones.forEach(z=>{items.push({zone:z.name,z:zc});zc+=6;z.list.forEach((b,i)=>{items.push({b,x:(i%cols)*dx,z:zc+Math.floor(i/cols)*dz});});const rows=Math.ceil(z.list.length/cols);maxW=Math.max(maxW,Math.min(cols,z.list.length));zc+=rows*dz+5;});
- const n=Math.max(3,maxW),W=n*dx+10,D=zc+6,ox=-((n-1)*dx)/2,oz=-D/2+9;
- const fl=mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshLambertMaterial({color:0xfbf8f1}),0,0,0,'flat');fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;inside.add(fl);
- const border=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,.02,D)),INK);border.position.y=.03;inside.add(border);
- const plinth=toon(0xf2eee4),slabEdge=toon(0xe6e0d2),inkSide=toon(INKC);
- items.forEach(it=>{if(it.zone){const w=Math.min(W-8,52),t=floorText(it.zone,w);t.position.set(-W/2+4+w/2,.12,oz+it.z-2.5);inside.add(t);const r=mesh(new THREE.PlaneGeometry(W-8,.08),M.ink,0,.11,oz+it.z-.6,'flat');r.rotation.x=-Math.PI/2;inside.add(r);return;}
-  const b=it.b,g=new THREE.Group();g.position.set(ox+it.x,0,oz+it.z);
-  g.add(box(10,.35,6.5,plinth,0,.175,0));
-  const face=new THREE.MeshBasicMaterial({map:signTex(b)}),side=b.it?inkSide:slabEdge;
-  g.add(mesh(new THREE.BoxGeometry(8.5,5,.45),[side,side,side,side,face,side],0,2.85,-1.6));
-  if(b.it)g.add(mesh(new THREE.BoxGeometry(8.5,.14,.5),flat(COLORS[b.it.st]),0,.42,2.3,'flat'));
-  inside.add(ao(16,12,g.position.x,g.position.z+.5));g.userData.booth=b;inside.add(g);booths3d.push({b,g,L:{dim:false}});});
- selRing=new THREE.Group();[[11.4,.3,0,3.95],[11.4,.3,0,-3.95],[.3,8.2,5.55,0],[.3,8.2,-5.55,0]].forEach(k=>selRing.add(mesh(new THREE.BoxGeometry(k[0],.12,k[1]),flat(0xe4572e),k[2],0,k[3],'flat')));selRing.visible=false;inside.add(selRing);
- inside.userData.view={t:new THREE.Vector3(0,0,D*.12),c:new THREE.Vector3(0,Math.max(W,D)*.62+18,D/2+Math.max(W,D)*.5+22)};
-}
+/* ---------- 场馆内部：一张静态的展台列表 ---------- */
+let inVenue=null;const venueEl=document.getElementById('venue'),sheetEl=document.getElementById('sheet');
+(function(){const im=new Image();im.onload=()=>{try{const k=document.createElement('canvas');k.width=im.width;k.height=im.height;const q=k.getContext('2d');q.drawImage(im,0,0);const D=q.getImageData(0,0,k.width,k.height),p=D.data;
+ for(let i=0;i<p.length;i+=4){if(p[i]+p[i+1]+p[i+2]<300)p[i]=p[i+1]=p[i+2]=255;else if(p[i]>235&&p[i+1]>235&&p[i+2]>235)p[i+3]=0;}q.putImageData(D,0,0);venueEl.style.setProperty('--logo','url('+k.toDataURL()+')');}catch(e){}};im.src='beta-logo.png';})();
+function boothCard(b){const c=el('article','card'+(b.it?'':' free'));c.dataset.d=b.it?b.it.d:'';
+ if(b.img){const ph=el('figure','shot'+(b.fit?' fit':'')),im=new Image();im.alt=b.n+' '+(b.cap||'往届展台');im.referrerPolicy='no-referrer';im.onload=()=>{ph.appendChild(im);const fc=el('figcaption','',(b.cap||'往届展台')+'　·　');const a=el('a','','图片来源');a.href=b.src||b.img;a.target='_blank';a.rel='noopener';fc.appendChild(a);ph.appendChild(fc);c.prepend(ph);};im.src=b.img;}
+ const t=el('div','txt'),top=el('p','when');if(b.it){top.appendChild(el('span','dot '+b.it.st));top.appendChild(document.createTextNode(b.it.d+'　'+b.it.time+'　'+ST[b.it.st]));}else top.textContent='顺路看';t.appendChild(top);
+ t.appendChild(el('h3','',b.n));t.appendChild(el('p','meta','展位 '+b.b+(b.t?'　·　'+b.t:'')));if(b.about)t.appendChild(el('p','',b.about));
+ const kv=el('dl','kv');const add=(k,val)=>{if(!val)return;kv.appendChild(el('dt','',k));kv.appendChild(el('dd','',val));};add('总部',b.hq);add('这届看点',b.show);
+ const link=(k,text,href)=>{kv.appendChild(el('dt','',k));const dd=el('dd',''),a=el('a','',text);a.href=href;a.target='_blank';a.rel='noopener';dd.appendChild(a);kv.appendChild(dd);};
+ if(b.url)link('官网',b.url.replace(/^https?:\/\/(www\.)?/,''),b.url);if(!b.img||!/展/.test(b.cap||''))link('照片','搜往届展台照片','https://www.google.com/search?tbm=isch&q='+encodeURIComponent(b.n.replace(/[\u4e00-\u9fff]+/g,'').trim()+' CES booth'));
+ t.appendChild(kv);c.appendChild(t);return c;}
+function showList(v){venueEl.textContent='';venueEl.appendChild(el('div','bar'));const w=el('div','wrap'),head=el('header','');
+ const bk=el('button','back','← 回到城市');bk.type='button';bk.onclick=goCity;head.appendChild(bk);head.appendChild(el('h1','',v.n));head.appendChild(el('span','tag',v.camp));if(v.i)head.appendChild(el('p','',v.i));w.appendChild(head);
+ let last=null,grid;v.booths.forEach(b=>{if(b.z!==last){last=b.z;w.appendChild(el('h2','',b.z));grid=el('div','cards');w.appendChild(grid);}grid.appendChild(boothCard(b));});
+ w.appendChild(el('p','note','分区和展位号来自约访表。'));venueEl.appendChild(w);venueEl.scrollTop=0;}
 
 /* ---------- 镜头 ---------- */
-const VIEW={t:P(-0.72,0.75,0).setY(16),c:P(1.43,3.85,0).setY(76)};
-let fly=null;
-function flyTo(c,t,ms){if(reduce){cam.position.copy(c);ctl.target.copy(t);ctl.update();return;}fly={c0:cam.position.clone(),t0:ctl.target.clone(),c1:c.clone(),t1:t.clone(),s:performance.now(),ms:ms||1100};}
+const VIEW={t:P(-0.62,0.25,0).setY(5),c:P(0.62,2.35,0).setY(44)};
+let fly=null,PK=1;/* 竖屏时镜头按比例拉远，保证左右能看全 */
+function flyTo(c,t,ms){if(PK>1)c=t.clone().add(c.clone().sub(t).multiplyScalar(inVenue?Math.min(PK,1.25):PK));if(reduce){cam.position.copy(c);ctl.target.copy(t);ctl.update();return;}fly={c0:cam.position.clone(),t0:ctl.target.clone(),c1:c.clone(),t1:t.clone(),s:performance.now(),ms:ms||1100};}
 cam.position.copy(VIEW.c);ctl.target.copy(VIEW.t);ctl.update();
 
 /* ---------- 面板：左边标题，右边要点 ---------- */
@@ -384,45 +463,47 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 function shell(backText,backFn,title,tag,desc){panel.textContent='';const head=el('div','head'),body=el('div','body');
  if(backText){const bk=el('button','back',backText);bk.type='button';bk.onclick=backFn;head.appendChild(bk);}
  head.appendChild(el('h1','',title));if(tag)head.appendChild(tag);if(desc)head.appendChild(el('p','',desc));panel.appendChild(head);panel.appendChild(body);return body;}
-function boothRow(b,fn){const r=el('button','row');r.type='button';r.appendChild(el('span','dot '+(b.it?b.it.st:'')));const nm=el('span','nm',b.n);nm.appendChild(el('span','sub',b.it.d+' '+b.it.time));r.appendChild(nm);r.onclick=fn;return r;}
 function crumb(){const c=document.getElementById('crumb');c.textContent='';const a=el('button','', 'CES 2027');a.type='button';a.onclick=goCity;c.appendChild(a);
- if(inVenue){c.appendChild(el('span','', '›'));const b=el('button','',inVenue.n);b.type='button';b.onclick=()=>enter(inVenue);c.appendChild(b);}}
-function showHome(){const body=shell(null,null,'1 月 6–9 日，拉斯维加斯',null,'点建筑看介绍，双击进入场馆看展台。');
+ if(inVenue){c.appendChild(el('span','', '›'));const b=el('button','',inVenue.n);b.type='button';b.onclick=()=>{venueEl.scrollTop=0;};c.appendChild(b);}}
+function showHome(){const body=shell(null,null,'1 月 6–9 日，拉斯维加斯',null,'点地图上的场馆名称，或下面的场馆，直接进去看展台。');
  const rows=el('div','rows');VENUES.filter(v=>v.booths.length).forEach(v=>{const r=el('button','row');r.type='button';const nm=el('span','nm',v.n);const k=v.booths.filter(b=>b.it).length;nm.appendChild(el('span','sub',k?k+' 个约访':'顺路看'));r.appendChild(nm);r.onclick=()=>enter(v);rows.appendChild(r);});body.appendChild(rows);}
-function showVenue(v){const body=shell('← 全部场馆',goCity,v.n,el('span','tag',v.camp),v.i);
- if(v.booths.length){const days=[...new Set(v.booths.filter(b=>b.it).map(b=>b.it.d))];if(days.length)body.appendChild(el('p','sum','行程：'+days.join('、')));const go=el('button','go','进入场馆');go.type='button';go.onclick=()=>enter(v);body.appendChild(go);}}
-function showInside(v){const its=v.booths.filter(b=>b.it),rest=v.booths.length-its.length;
- const body=shell('← 回到城市',goCity,v.n,el('span','tag',v.camp),'深色立牌是行程里的约访'+(rest?'，浅色的 '+rest+' 个可以顺路看':'')+'。馆内为示意布局。');
- const rows=el('div','rows');its.forEach(b=>rows.appendChild(boothRow(b,()=>pick(b))));body.appendChild(rows);}
-function showBooth(b){const tag=b.it?el('span','st '+b.it.st,ST[b.it.st]):el('span','tag','顺路看');
- const body=shell('← '+inVenue.n,()=>{selRing.visible=false;const w=inside.userData.view;flyTo(w.c,w.t,800);showInside(inVenue);},b.n,tag,null);
- const kv=el('dl','kv');const add=(k,val)=>{if(!val)return;kv.appendChild(el('dt','',k));kv.appendChild(el('dd','',val));};
- if(b.it)add('时间',b.it.d+'　'+b.it.time);add('展位',b.b+(b.z?'　'+b.z:''));add('类别',b.t);add('总部',b.hq);add('公司',b.about);add('这届看点',b.show);body.appendChild(kv);}
-
+const WIKI={central:'Las_Vegas_Convention_Center',north:'Las_Vegas_Convention_Center',west:'Las_Vegas_Convention_Center',south:'Las_Vegas_Convention_Center',plaza:'Las_Vegas_Convention_Center',fb:'Fontainebleau_Las_Vegas',westgate:'Westgate_Las_Vegas',rw:'Resorts_World_Las_Vegas',encore:'Encore_Las_Vegas',wynn:'Wynn_Las_Vegas',palazzo:'The_Palazzo',venetian:'The_Venetian_Las_Vegas',expo:'Venetian_Expo',sphere:'Sphere_(venue)',aria:'Aria_Resort_and_Casino',mgm:'MGM_Grand_Las_Vegas',mandalay:'Mandalay_Bay',las:'Harry_Reid_International_Airport'},PHOTO={};
+function photo(v,body){const t=WIKI[v.id];if(!t)return;const fig=el('figure','ph');body.prepend(fig);
+ const put=d=>{if(!d||!fig.isConnected)return;const im=new Image();im.alt=v.n+' 实景照片';im.onload=()=>{fig.appendChild(im);const a=el('a','','照片来自维基百科，点开看作者和授权');a.href='https://en.wikipedia.org/wiki/'+t;a.target='_blank';a.rel='noopener';fig.appendChild(a);};im.src=d;};
+ if(t in PHOTO){put(PHOTO[t]);return;}
+ fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(r=>r.ok?r.json():null).then(j=>{const u=j&&j.thumbnail&&j.thumbnail.source;PHOTO[t]=u?u.replace(/\/\d+px-/,'/960px-'):null;put(PHOTO[t]);}).catch(()=>{});}
+function showVenue(v){const body=shell('← 全部场馆',goCity,v.n,el('span','tag',v.camp),v.i);photo(v,body);
+ if(v.booths.length){const days=[...new Set(v.booths.filter(b=>b.it).map(b=>b.it.d))];if(days.length)body.appendChild(el('p','sum','行程：'+days.join('、')));const go=el('button','go','进入场馆，看 '+v.booths.length+' 个展台 →');go.type='button';go.onclick=()=>enter(v);const hd=panel.firstElementChild;hd.insertBefore(go,hd.querySelector('p'));}}
 /* ---------- 交互 ---------- */
 let day='all';
-function goCity(){inVenue=null;inside.visible=false;city.visible=true;applyLook();flyTo(VIEW.c,VIEW.t,1200);showHome();crumb();applyDay();applyLook();}
-function focusVenue(v){const p=v.g.position;const dir=cam.position.clone().sub(ctl.target).setY(0).normalize();flyTo(new THREE.Vector3(p.x+dir.x*95,v.h+62,p.z+dir.z*95),new THREE.Vector3(p.x,v.h*.4,p.z),900);showVenue(v);}
-function enter(v){if(!v.booths.length){focusVenue(v);return;}inVenue=v;buildInside(v);city.visible=false;inside.visible=true;applyLook();ctl.autoRotate=false;
- const w=inside.userData.view;cam.position.set(w.c.x,w.c.y+160,w.c.z+120);ctl.target.copy(w.t);flyTo(w.c,w.t,1100);showInside(v);crumb();applyDay();}
-function pick(b){const o=booths3d.find(x=>x.b===b);if(!o)return;const p=o.g.position;selRing.position.set(p.x,.12,p.z);selRing.visible=true;flyTo(new THREE.Vector3(p.x+6,17,p.z+34),new THREE.Vector3(p.x,0,p.z+5),800);showBooth(b);}
+const veil=document.getElementById('veil');let swapT=0;
+function goCity(){clearTimeout(swapT);const from=inVenue,out=()=>{inVenue=null;venueEl.hidden=true;sheetEl.hidden=false;applyLook();
+  if(from&&!reduce){const p=from.g.position,d=VIEW.c.clone().sub(p).setY(0).normalize();cam.position.set(p.x+d.x*26,from.h+14,p.z+d.z*26);ctl.target.set(p.x,from.h*.5,p.z);}
+  flyTo(VIEW.c,VIEW.t,1400);showHome();crumb();applyDay();veil.classList.remove('on');};
+ if(from&&!reduce){veil.classList.add('on');swapT=setTimeout(out,430);}else out();}
+function focusVenue(v){const p=v.g.position;const dir=cam.position.clone().sub(ctl.target).setY(0).normalize();flyTo(new THREE.Vector3(p.x+dir.x*46,v.h+26,p.z+dir.z*46),new THREE.Vector3(p.x,v.h*.4,p.z),900);showVenue(v);}
+function enter(v){if(!v.booths.length){focusVenue(v);return;}clearTimeout(swapT);ctl.autoRotate=false;
+ const inn=()=>{inVenue=v;showList(v);venueEl.hidden=false;sheetEl.hidden=true;applyLook();crumb();applyDay();veil.classList.remove('on');};
+ if(reduce||inVenue){inn();return;}
+ const p=v.g.position,d=cam.position.clone().sub(p).setY(0).normalize();flyTo(new THREE.Vector3(p.x+d.x*7,v.h+5,p.z+d.z*7),new THREE.Vector3(p.x,v.h*.6,p.z),1150);
+ swapT=setTimeout(()=>{veil.classList.add('on');swapT=setTimeout(inn,440);},640);}
 function applyDay(){document.querySelectorAll('#days .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.d===day)));
  VENUES.forEach(v=>{v.label.dim=day!=='all'&&!ROUTES[day].includes(v.id);});
 
- booths3d.forEach(o=>{const on=day==='all'||(o.b.it&&o.b.it.d===day);o.g.scale.y=on?1:.12;o.L.dim=!on;});}
+ venueEl.querySelectorAll('.card').forEach(c=>c.classList.toggle('off',day!=='all'&&c.dataset.d!==day));}
 document.querySelectorAll('#days .chip').forEach(c=>c.onclick=()=>{day=c.dataset.d;applyDay();});
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
 function hit(e){const r=cv.getBoundingClientRect();mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,cam);
- const list=inVenue?booths3d.map(o=>o.g):VENUES.map(v=>v.g);const h=ray.intersectObjects(list,true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.venue&&!o.userData.booth)o=o.parent;return o?o.userData:null;}
+ if(inVenue)return null;const list=VENUES.map(v=>v.g);const h=ray.intersectObjects(list,true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.venue)o=o.parent;return o?o.userData:null;}
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const u=hit(e);if(!u)return;if(u.booth)pick(u.booth);else if(u.venue)focusVenue(u.venue);});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const u=hit(e);if(!u)return;if(u.venue)focusVenue(u.venue);});
 cv.addEventListener('dblclick',e=>{const u=hit(e);if(u&&u.venue)enter(u.venue);});
 cv.addEventListener('pointermove',e=>{if(e.buttons)return;cv.style.cursor=hit(e)?'pointer':'grab';});
 addEventListener('keydown',e=>{if(e.key==='Escape')goCity();});
 
 /* ---------- 循环 ---------- */
 let composer=null;
-if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.GammaCorrectionShader){composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,cam));composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(1,1),1.0,.6,.5));composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));}
+if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.GammaCorrectionShader){composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,cam));bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(1,1),1.0,.6,.5);composer.addPass(bloomPass);applyLook();composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));}
 (function(){const sh=document.getElementById('sheet'),gr=document.getElementById('grip'),MIN=24,max=()=>stage.clientHeight*.8;let st=null,last='';
  const set=h=>{sh.style.maxHeight='none';sh.style.height=Math.max(MIN,Math.min(max(),h))+'px';};
  gr.addEventListener('pointerdown',e=>{st={y:e.clientY,h:sh.getBoundingClientRect().height,moved:false};gr.setPointerCapture(e.pointerId);});
@@ -430,18 +511,18 @@ if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.GammaCorrectionShader){com
  const end=()=>{if(!st)return;if(!st.moved){if(sh.getBoundingClientRect().height>MIN+6){last=sh.style.height;set(MIN);}else if(last){sh.style.height=last;}else{sh.style.height='';sh.style.maxHeight='';}}st=null;};
  gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end);
  gr.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(sh.getBoundingClientRect().height+(e.key==='ArrowUp'?48:-48));}});})();
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);}cam.aspect=w/h;cam.updateProjectionMatrix();}
-new ResizeObserver(resize).observe(stage);resize();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);}cam.aspect=w/h;cam.fov=w<h?50:38;PK=w<h?Math.min(2.4,Math.max(1,.7*.578/(Math.tan(25*Math.PI/180)*w/h))):1;if(w<h)cam.setViewOffset(w,h,0,h*.2,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();if(PK>1){cam.position.copy(VIEW.t).add(VIEW.c.clone().sub(VIEW.t).multiplyScalar(PK));ctl.update();}
 const tmp=new THREE.Vector3();
-function frame(now){
+function frame(now){if(inVenue&&!fly)return;
  if(fly){let k=Math.min(1,(now-fly.s)/fly.ms);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(fly.c0,fly.c1,k);ctl.target.lerpVectors(fly.t0,fly.t1,k);if(k>=1)fly=null;}
- ctl.update();
- const sp=byId.sphere.g.userData.spin;if(sp&&!reduce)sp.offset.x=now*.00003;
+ ctl.update();dome.position.set(cam.position.x,-30,cam.position.z);
+ if(!reduce&&!inVenue)byId.sphere.g.userData.paint(now*.001);
  if(!reduce&&clouds.visible)clouds.children.forEach(c=>{c.position.x+=c.userData.v;if(c.position.x>1650)c.position.x=-1750;});
  if(useBloom&&composer)composer.render();else renderer.render(scene,cam);
  const w=stage.clientWidth,h=stage.clientHeight;
- labels.forEach(L=>{const vis=(L.mode==='city')===!inVenue;if(!vis){L.el.style.opacity=0;return;}L.obj.getWorldPosition(tmp);tmp.y+=L.h;tmp.project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){L.el.style.opacity=0;return;}
-  L.el.style.left=((tmp.x+1)/2*w)+'px';L.el.style.top=((1-tmp.y)/2*h)+'px';L.el.style.opacity=L.dim?.25:1;});
+ labels.forEach(L=>{const vis=(L.mode==='city')===!inVenue;if(!vis){L.el.style.opacity=0;L.el.style.visibility='hidden';return;}L.obj.getWorldPosition(tmp);tmp.y+=L.h;tmp.project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){L.el.style.opacity=0;L.el.style.visibility='hidden';return;}
+  L.el.style.left=((tmp.x+1)/2*w)+'px';L.el.style.top=((1-tmp.y)/2*h)+'px';L.el.style.opacity=L.dim?.25:1;L.el.style.visibility='visible';});
 }
 window.__frame=frame;
 if(!window.__noLoop)(function tick(t){requestAnimationFrame(tick);frame(t||performance.now());})();
